@@ -67,17 +67,40 @@ namespace NetworkUtils {
           : F("No STA credentials, start AP")
       );
 
+      #if defined(DISPLAY_TYPE_ESPNOW)
+      extern void espnow_deinit_hook();
+      extern void espnow_reinit_hook(uint8_t channel);
+      espnow_deinit_hook();
+      #endif
+
       WiFi.mode(WIFI_AP_STA);
       this->context->delayCallback(250);
 
       if (!WiFi.softAP(this->context->apName, this->context->apPassword, this->context->apChannel)) {
         this->attempt.arm(this->startTimeout);
+        return;
       }
+
+      #if defined(DISPLAY_TYPE_ESPNOW)
+      espnow_reinit_hook(this->context->apChannel);
+      #endif
     }
 
     void stop() {
+    #if defined(DISPLAY_TYPE_ESPNOW)
+      extern void espnow_deinit_hook();
+      extern void espnow_reinit_hook(uint8_t channel);
+      espnow_deinit_hook();
+    #endif
+
       WiFi.mode(WIFI_STA);
       this->attempt.disarm();
+
+    #if defined(DISPLAY_TYPE_ESPNOW)
+      if (this->wifi->isAssociated()) {
+        espnow_reinit_hook(WiFi.channel());
+      }
+    #endif
     }
 
     IPAddress localIP() override {

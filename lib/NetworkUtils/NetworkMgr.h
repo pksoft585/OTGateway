@@ -6,6 +6,10 @@
 #include <NetworkWifi.h>
 
 namespace NetworkUtils {
+#if defined(DISPLAY_TYPE_ESPNOW)
+  void espnow_init_hook();
+#endif
+
   /**
    * @brief Picks the uplink that carries the traffic and drives it
    *
@@ -268,10 +272,14 @@ namespace NetworkUtils {
       this->trackUplink();
       this->updateWifiRadio();
 
-      if (this->getUplink() == Uplink::Ethernet) return;
-
+      if (this->getUplink() == Uplink::Ethernet) {
+        return;
+      }
+      
       // A pending Ethernet attempt holds the hierarchy until it resolves.
-      if (this->ethernet.isPending() && !this->wifi.isActive() && !this->ap.isActive()) return;
+      if (this->ethernet.isPending() && !this->wifi.isActive() && !this->ap.isActive()) {
+        return;
+      }
 
       this->wifi.loop();
       if (!this->wifi.isActive() && this->wifi.isPending()) return;
@@ -316,15 +324,22 @@ namespace NetworkUtils {
      * WiFi is only in service while it carries the traffic. The AP is for first configuration:
      * once a cable carries the uplink the radio goes off, and if that uplink never comes up the
      * ladder falls back to the AP again on its own.
+     * Wifi should be active always for espnow.
      */
     void updateWifiRadio() {
       if (this->ethernet.isActive()) {
+#if !defined(DISPLAY_TYPE_ESPNOW)
         this->wifi.suspend();
-
         return;
+#else        
+        espnow_init_hook();
+        return;
+#endif
       }
 
+#if !defined(DISPLAY_TYPE_ESPNOW)
       this->wifi.resume();
-    }
+#endif
+    }    
   };
 }

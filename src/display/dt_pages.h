@@ -37,7 +37,7 @@ struct PageValues
 // Common values
 struct CommonValues
 {
-    bool wifiConnected = false;
+    uint8_t netConnected = 0; // 0 = none, 1 = WiFi, 2 = Ethernet
     bool mqttConnected = false;
     bool openthermConnected = false;
     bool flame = false;

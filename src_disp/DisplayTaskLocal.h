@@ -21,7 +21,7 @@ struct
     uint32_t splash_time_ms= 3000;
 } display;
 
-const char* wifi_ip_text = "";
+const char* net_ip_text = "";
 const char* temperatureUnit = "°C";
 
 // Display functions
@@ -132,26 +132,26 @@ static void collectPageValues()
     temperatureUnit = (espnow_settings.unitSys == 0) ? "°C" : "°F";
 
     g_last.current.language = espnow_therm.common.language;
-    g_last.current.wifiConnected = espnow_therm.common.wifiConnected;
+    g_last.current.netConnected = espnow_therm.common.netConnected;
 
-    espnow_settings.wifiIp[0] = espnow_therm.common.wifiIp[0];
-    espnow_settings.wifiIp[1] = espnow_therm.common.wifiIp[1];
-    espnow_settings.wifiIp[2] = espnow_therm.common.wifiIp[2];
-    espnow_settings.wifiIp[3] = espnow_therm.common.wifiIp[3];
+    espnow_settings.netIp[0] = espnow_therm.common.netIp[0];
+    espnow_settings.netIp[1] = espnow_therm.common.netIp[1];
+    espnow_settings.netIp[2] = espnow_therm.common.netIp[2];
+    espnow_settings.netIp[3] = espnow_therm.common.netIp[3];
 
     static String ipText;
 
-    if (g_last.current.wifiConnected)
+    if (g_last.current.netConnected)
     {
-        ipText = String(espnow_settings.wifiIp[0]) + "." + 
-                 String(espnow_settings.wifiIp[1]) + "." + 
-                 String(espnow_settings.wifiIp[2]) + "." + 
-                 String(espnow_settings.wifiIp[3]);
-        wifi_ip_text = ipText.c_str();
+        ipText = String(espnow_settings.netIp[0]) + "." + 
+                 String(espnow_settings.netIp[1]) + "." + 
+                 String(espnow_settings.netIp[2]) + "." + 
+                 String(espnow_settings.netIp[3]);
+        net_ip_text = ipText.c_str();
     }    
     else
     {
-        wifi_ip_text = "";
+        net_ip_text = "";
     }    
 
     g_last.current.mqttConnected = espnow_therm.common.mqttConnected;

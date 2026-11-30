@@ -46,6 +46,12 @@ namespace NetworkUtils {
             WiFi.localIP().toString().c_str(),
             WiFi.RSSI()
           );
+
+          #if defined(DISPLAY_TYPE_ESPNOW)
+          extern void espnow_reinit_hook(uint8_t channel);
+          espnow_reinit_hook(WiFi.channel());
+          #endif
+
         }
 
         #ifdef ARDUINO_ARCH_ESP8266

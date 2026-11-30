@@ -141,7 +141,7 @@ void createUI()
     lv_obj_set_style_bg_color(ui.root, lv_color_black(), 0);
     lv_obj_set_style_pad_all(ui.root, 0, 0);
 
-    // ---- WIFI ----
+    // ---- NETWORK ----
     ui.icon_wifi = lv_label_create(ui.root);
     lv_label_set_text(ui.icon_wifi, LV_SYMBOL_WIFI);
     lv_obj_set_style_text_font(ui.icon_wifi, &lv_font_montserrat_18, 0);
@@ -432,7 +432,7 @@ static const PageLayout PAGE_LAYOUTS[] =
 };
 
 // IP, temp. unit
-extern const char* wifi_ip_text;
+extern const char* net_ip_text;
 extern const char* temperatureUnit;
 
 // Render Page layout
@@ -586,16 +586,23 @@ void updateUI()
         renderPage(currentPage);
     }
 
-    // ---- WIFI ----
-    if (g_last.common.wifiConnected != g_last.current.wifiConnected )
+    // ---- NETWORK ----
+    static uint8_t lastNetType = 1;
+    if (g_last.common.netConnected != g_last.current.netConnected)
     {
-        g_last.common.wifiConnected = g_last.current.wifiConnected;
+        g_last.common.netConnected = g_last.current.netConnected;
+        if (g_last.common.netConnected > 0)
+        {
+            lastNetType = g_last.common.netConnected;
+        }
+        lv_label_set_text(ui.icon_wifi,
+            lastNetType == 2 ? "E" : LV_SYMBOL_WIFI);
         lv_obj_set_style_text_color(ui.icon_wifi,
-            g_last.common.wifiConnected
+            g_last.common.netConnected
                 ? lv_color_white()
                 : gray_color,
             0);
-        lv_label_set_text(ui.info, wifi_ip_text);
+        lv_label_set_text(ui.info, net_ip_text);
     }
 
     // ---- MQTT ----

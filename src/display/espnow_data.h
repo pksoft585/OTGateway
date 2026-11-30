@@ -24,14 +24,14 @@ struct pValues {
 };
 
 struct cValues {
-    bool wifiConnected = false;
+    uint8_t netConnected = 0; // 0 = none, 1 = WiFi, 2 = Ethernet
     bool mqttConnected = false;
     bool openthermConnected = false;
     bool flame = false;
     uint32_t unixTime = 0;
     Language language = Language::EN;
     uint8_t unitSys = 0;
-    uint8_t wifiIp[4] = {0, 0, 0, 0};
+    uint8_t netIp[4] = {0, 0, 0, 0};
 };
 
 struct thermostatValues {
@@ -56,7 +56,7 @@ struct displayValues {
 
 struct settingsValues {
     uint8_t unitSys = 0;
-    uint8_t wifiIp[4] = {0, 0, 0, 0};
+    uint8_t netIp[4] = {0, 0, 0, 0};
 };
 
 struct pairingData {

@@ -172,10 +172,24 @@ bool init_esp_now()
 
     if (vars.network.connected)
     {
-        thermostatChannel = WiFi.channel();
-        Log.sinfoln(FPSTR(L_DISPLAY), F("Esp-now: Wi-Fi channel (STA): %d"), thermostatChannel);
+        if (vars.network.connectionType == NetworkMgr::Uplink::Wifi)
+        {
+            thermostatChannel = WiFi.channel();
+            Log.sinfoln(FPSTR(L_DISPLAY), F("Esp-now: Wi-Fi channel (STA): %d"), thermostatChannel);
+        }
+        else if (vars.network.connectionType == NetworkMgr::Uplink::Ethernet)
+        {
+            esp_err_t chan_err = esp_wifi_set_channel(thermostatChannel, WIFI_SECOND_CHAN_NONE);
+            if (chan_err != ESP_OK)
+            {
+                Log.serrorln(FPSTR(L_DISPLAY), F("Esp-now: Channel set (Ethernet) error: %d!"), chan_err);
+                esp_now_deinit();
+                return false;
+            }
+            Log.sinfoln(FPSTR(L_DISPLAY), F("Esp-now: Wi-Fi channel (Ethernet): %d"), thermostatChannel);
+        }
     }
-    else 
+    else
     {
         if (t_mode == WIFI_MODE_AP || t_mode == WIFI_MODE_APSTA) 
         {
@@ -187,11 +201,11 @@ bool init_esp_now()
             esp_err_t chan_err = esp_wifi_set_channel(thermostatChannel, WIFI_SECOND_CHAN_NONE);
             if (chan_err != ESP_OK)
             {
-                Log.serrorln(FPSTR(L_DISPLAY), F("Esp-now: Channel set error: %d!"), chan_err);
+                Log.serrorln(FPSTR(L_DISPLAY), F("Esp-now: Channel set (AP) error: %d!"), chan_err);
                 esp_now_deinit();
                 return false;
             }
-            Log.sinfoln(FPSTR(L_DISPLAY), F("Esp-now: Wi-Fi channel (Set): %d"), thermostatChannel);
+            Log.sinfoln(FPSTR(L_DISPLAY), F("Esp-now: Wi-Fi channel (AP): %d"), thermostatChannel);
         }
     }
 
@@ -204,8 +218,20 @@ bool init_esp_now()
     return true;
 }
 
-// NetworkMgr hooks
+// NetworkUtils hooks
 namespace NetworkUtils {
+    void espnow_init_hook()
+    {
+        if (espnow.initialized) return;
+
+        WiFi.mode(WIFI_STA);
+        esp_wifi_set_country_code("EU", true);
+        if (!WiFi.STA.started()) return;
+
+        Log.sinfoln(FPSTR(L_DISPLAY), F("Esp-now: WiFi ready (Ethernet)"));
+        init_esp_now();
+    }
+
     void espnow_deinit_hook()
     {
         if (espnow.initialized)
@@ -234,7 +260,21 @@ static bool collectEspnowValues()
 
     // ---- COMMON ----
     espnow_therm.common.language = settings.display.language;
-    espnow_therm.common.wifiConnected = vars.network.connected;
+    espnow_therm.common.netConnected = 0;
+    if (vars.network.connected)
+    {
+        switch (network->getUplink())
+        {
+            case NetworkMgr::Uplink::Wifi:
+                espnow_therm.common.netConnected = 1;
+                break;
+
+            case NetworkMgr::Uplink::Ethernet:
+                espnow_therm.common.netConnected = 2;
+                break;
+
+        }
+    }
     espnow_therm.common.mqttConnected = vars.mqtt.connected;
     espnow_therm.common.openthermConnected = vars.slave.connected;
     espnow_therm.common.flame = vars.slave.flame;
@@ -249,20 +289,20 @@ static bool collectEspnowValues()
 
     if (vars.network.connected)
     {
-        IPAddress ip = WiFi.localIP();
+        IPAddress ip = network->getStaIp();
         for (int i = 0; i < 4; i++) {
-            espnow_therm.common.wifiIp[i] = ip[i];
+            espnow_therm.common.netIp[i] = ip[i];
         }
 
         if (!espnow.initialized)
         {
-            espnow.initialized = init_esp_now();
+            init_esp_now();
         }
     }    
     else
     {
         for (int i = 0; i < 4; i++) {
-            espnow_therm.common.wifiIp[i] = 0;
+            espnow_therm.common.netIp[i] = 0;
         }
     }    
 
@@ -360,7 +400,7 @@ static void storeEspnowValues()
 #else
 
 // Local Display
-const char* wifi_ip_text = "";
+const char* net_ip_text = "";
 const char* temperatureUnit = "°C";
 
 #if defined(DISPLAY_AHT20)
@@ -482,15 +522,28 @@ static void collectPageValues()
     temperatureUnit = (settings.system.unitSystem == UnitSystem::METRIC) ? "°C" : "°F";
 
     g_last.current.language = settings.display.language;
-    g_last.current.wifiConnected = vars.network.connected;
-
-    if (g_last.current.wifiConnected)
+    g_last.current..netConnected = 0;
+    if (vars.network.connected)
     {
-        wifi_ip_text = WiFi.localIP().toString().c_str();
+        switch (network->getUplink())
+        {
+            case NetworkMgr::Uplink::Wifi:
+                g_last.current..netConnected = 1;
+                break;
+
+            case NetworkMgr::Uplink::Ethernet:
+                g_last.current.netConnected = 2;
+                break;
+
+        }
+    }
+    if (g_last.current.netConnected)
+    {
+        net_ip_text = network->getStaIp().toString().c_str();
     }    
     else
     {
-        wifi_ip_text = "";
+        net_ip_text = "";
     }    
 
     g_last.current.mqttConnected = vars.mqtt.connected;

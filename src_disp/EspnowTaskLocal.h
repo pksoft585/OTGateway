@@ -27,7 +27,7 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
     uint8_t type = incomingData[0];
     uint32_t current_time = millis();
 
-/*
+/* Debug
     Serial.printf("Esp-now: Raw data - length: %d, type: %d\n", len, type);
 */
     switch(type)
@@ -67,7 +67,9 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
         case HEARTBEAT:
             if (len == sizeof(heartbeatData))
             {
-//                Serial.println("Esp-now: Heartbeat received");
+/* Debug
+                Serial.println("Esp-now: Heartbeat received");
+*/
                 espnow.last_data = current_time;
             }
             break;
@@ -111,6 +113,8 @@ bool init_esp_now()
 
     addPeer(broadcastMac, thermostatChannel);
 
+    espnow.initialized = true;
+
     return true;
 }
 
@@ -142,7 +146,7 @@ private:
     void setup() override
     {
         if (thermostatChannel > 1) current_scan_channel = thermostatChannel - 1;
-        espnow.initialized = init_esp_now();
+        init_esp_now();
     }
 
     void loop() override
@@ -178,7 +182,9 @@ private:
                 memcpy(espnow_pairing.macAddr, displayMac, 6);
                 espnow_pairing.channel = current_scan_channel;
 
-//                Serial.println("Esp-now: Pairing data sending...");
+/* Debug
+                Serial.println("Esp-now: Pairing data sending...");
+*/
                 esp_err_t result = esp_now_send(broadcastMac, (uint8_t *) &espnow_pairing, sizeof(pairingData));
                 if (result == ESP_OK)
                 {
@@ -202,7 +208,9 @@ private:
 
             if (espnow.to_sent)
             {
-//                Serial.println("Esp-now: Display data sending...");
+/* Debug
+                Serial.println("Esp-now: Display data sending...");
+*/
                 esp_err_t result = esp_now_send(thermostatMac, (uint8_t *)&espnow_disp, sizeof(displayValues));
                 if (result == ESP_OK)
                 {

@@ -3,6 +3,8 @@
 #include <Arduino.h>
 #include "dt_pages.h"
 
+#define TEMP_NOT_VALID 0xFFFF
+
 #pragma pack(push, 1)
 
 enum MessageType : uint8_t { 
@@ -52,6 +54,7 @@ struct displayValues {
     bool dhwEnabled = false;
     Language language = Language::EN;
     uint32_t dispTimeout = 30000;
+    int localTemperature = TEMP_NOT_VALID;
 };
 
 struct settingsValues {

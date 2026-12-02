@@ -40,8 +40,12 @@ public:
     DALLAS_TEMP             = 51,
     BLUETOOTH               = 52,
 
-#if defined(DISPLAY_AHT20)
+#if defined(DISPLAY_TEMP_AHT20)
     AHT20                   = 55,
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+    ESPNOW                  = 56,
 #endif
 
     HEATING_SETPOINT_TEMP   = 253,
@@ -475,7 +479,7 @@ public:
 };
 
 // AHT20 sensor
-#if defined(DISPLAY_AHT20)
+#if defined(DISPLAY_TEMP_AHT20)
 typedef struct {
     float temperature;
     float humidity;
@@ -490,6 +494,21 @@ typedef struct {
     .humidity = 0.0f,
     .period = 10000,
     .last_read = 0,
+    .read = false,
+    .found = false
+  };
+#endif
+
+// EspNow sensor
+#if defined(DISPLAY_TEMP_ESPNOW)
+typedef struct {
+    float temperature;
+    bool read;
+    bool found;
+} SensorEspNowX;
+
+  SensorEspNowX SensorESPNOW = {
+    .temperature = 0.0f,
     .read = false,
     .found = false
   };

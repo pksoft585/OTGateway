@@ -278,6 +278,7 @@
         "dallasTemp": "DALLAS senzor",
         "bluetooth": "BLE senzor",
         "aht20": "AHT20 senzor",
+        "espnow": "ESPNOW senzor",
         "heatSetpointTemp": "Topení, nastavená teplota",
         "manual": "Ruční přes MQTT/API",
         "notConfigured": "Nenakonfigurováno"

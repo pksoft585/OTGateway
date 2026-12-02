@@ -279,6 +279,7 @@
         "dallasTemp": "DALLAS датчик",
         "bluetooth": "BLE датчик",
         "aht20": "AHT20 датчик",
+        "espnow": "ESPNOW датчик",
         "heatSetpointTemp": "Отопление, температура уставки",
         "manual": "Вручную через MQTT/API",
         "notConfigured": "Не сконфигурировано"

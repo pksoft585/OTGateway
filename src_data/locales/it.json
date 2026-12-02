@@ -279,6 +279,7 @@
         "dallasTemp": "Sensore DALLAS",
         "bluetooth": "Sensore BLE",
         "aht20": "Sensore AHT20",
+        "espnow": "Sensore ESPNOW",
         "heatSetpointTemp": "Riscaldamento, temp impostata",
         "manual": "Manuale via MQTT/API",
         "notConfigured": "Non configurato"

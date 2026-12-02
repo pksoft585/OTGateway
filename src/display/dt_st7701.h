@@ -30,7 +30,7 @@ static lv_color_t *lv_buf2 = nullptr;
 #include <cst816t.h>
 #endif
 
-#if defined(DISPLAY_AHT20)
+#if defined(DISPLAY_TEMP_AHT20)
 #include <Adafruit_AHTX0.h>
 #endif
 
@@ -44,7 +44,7 @@ const UBaseType_t ACTIVE_PRIORITY = 5;
 const UBaseType_t SLEEP_PRIORITY  = 1;
 
 // AHT20 sensor
-#if defined(DISPLAY_AHT20)
+#if defined(DISPLAY_TEMP_AHT20)
 Adafruit_AHTX0 aht20;
 bool dt_aht20 = false;
 #endif
@@ -262,7 +262,7 @@ DisplayInitResult display_init()
 
     esp_timer_start_periodic(lvgl_tick_timer, DISPLAYTASK_INTERVAL * 1000);
 
-#if defined(DISPLAY_AHT20)
+#if defined(DISPLAY_TEMP_AHT20)
     dt_aht20 = aht20.begin();
 #endif
 

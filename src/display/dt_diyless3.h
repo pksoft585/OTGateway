@@ -67,9 +67,3 @@
 #define TOUCH_INT      10
 #define TOUCH_RST      GFX_NOT_DEFINED
 #define TOUCH_ROTATION ROTATION_INVERTED
-
-// Opentherm STM32
-#define OT_BOOT_PIN    44
-#define OT_RESET_PIN   13
-#define OT_IN_PIN      12
-#define OT_OUT_PIN     11

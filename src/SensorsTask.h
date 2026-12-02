@@ -128,8 +128,13 @@ protected:
       pollingDallasSensors();
       this->yield();
 
-#if defined(DISPLAY_AHT20)
+#if defined(DISPLAY_TEMP_AHT20)
       pollingAhtSensors();
+      this->yield();
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+      pollingEspNowSensors();
       this->yield();
 #endif
 
@@ -404,7 +409,7 @@ protected:
     }
   }
 
-#if defined(DISPLAY_AHT20)
+#if defined(DISPLAY_TEMP_AHT20)
   void pollingAhtSensors() {
     for (uint8_t sensorId = 0; sensorId <= Sensors::getMaxSensorId(); sensorId++) {
       auto& sSensor = Sensors::settings[sensorId];
@@ -433,6 +438,36 @@ protected:
       Sensors::setValueById(sensorId, SensorAHT20.temperature, Sensors::ValueType::TEMPERATURE, true, true);
       // set humidity
       Sensors::setValueById(sensorId, SensorAHT20.humidity, Sensors::ValueType::HUMIDITY, true, true);
+
+      break;
+    }
+  }
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+  void pollingEspNowSensors() {
+    for (uint8_t sensorId = 0; sensorId <= Sensors::getMaxSensorId(); sensorId++) {
+      auto& sSensor = Sensors::settings[sensorId];
+      
+      if (!sSensor.enabled || sSensor.type != Sensors::Type::ESPNOW || sSensor.purpose == Sensors::Purpose::NOT_CONFIGURED) {
+        SensorESPNOW.read = false;
+        continue;
+      }
+
+      if (!SensorESPNOW.found) {
+        SensorESPNOW.read = false;
+        continue;
+      }
+
+      SensorESPNOW.read = true;
+
+      Log.straceln(
+        FPSTR(L_SENSORS_ESPNOW), F("Sensor EspNow '%s', temp: %.2f"),
+        sSensor.name, SensorESPNOW.temperature
+      );
+
+      // set temp
+      Sensors::setValueById(sensorId, SensorESPNOW.temperature, Sensors::ValueType::TEMPERATURE, true, true);
 
       break;
     }

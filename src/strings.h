@@ -25,8 +25,12 @@ const char L_SENSORS[]                              PROGMEM = "SENSORS";
 const char L_SENSORS_SETTINGS[]                     PROGMEM = "SENSORS.SETTINGS";
 const char L_SENSORS_DALLAS[]                       PROGMEM = "SENSORS.DALLAS";
 
-#if defined(DISPLAY_AHT20)
+#if defined(DISPLAY_TEMP_AHT20)
 const char L_SENSORS_AHT20[]                        PROGMEM = "SENSORS.AHT20";
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+const char L_SENSORS_ESPNOW[]                       PROGMEM = "SENSORS.ESPNOW";
 #endif
 
 const char L_SENSORS_NTC[]                          PROGMEM = "SENSORS.NTC";

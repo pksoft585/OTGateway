@@ -1,8 +1,4 @@
-#if defined(DISPLAY_TYPE_DIYLESS3)
-    #include "stm32/CustomOpenTherm.h"
-#else
-    #include <CustomOpenTherm.h>
-#endif
+#include <CustomOpenTherm.h>
 
 extern FileData fsSettings;
 
@@ -96,12 +92,7 @@ protected:
     #endif
 
     // create instance
-#if defined(DISPLAY_TYPE_DIYLESS3)
-    this->instance = new CustomOpenTherm(settings.opentherm.inGpio, settings.opentherm.outGpio, OT_RESET_PIN, OT_BOOT_PIN);
-    this->begin();
-#else
     this->instance = new CustomOpenTherm(settings.opentherm.inGpio, settings.opentherm.outGpio);
-#endif
 
     // flags
     this->instanceCreatedTime = millis();
@@ -144,10 +135,6 @@ protected:
     if (vars.states.restarting || vars.states.upgrading) {
       return;
     }
-
-#if defined(DISPLAY_TYPE_DIYLESS3)
-    this->instance->process();
-#endif
 
     if (this->instanceInGpio != settings.opentherm.inGpio || this->instanceOutGpio != settings.opentherm.outGpio) {
       this->setup();
@@ -360,12 +347,8 @@ protected:
 
           this->instance->end();
 
-#if defined(DISPLAY_TYPE_DIYLESS3)
-          this->instance->begin();
-#else
           this->instance->status = OpenThermStatus::NOT_INITIALIZED;
           digitalWrite(this->instanceOutGpio, LOW);
-#endif
           this->resetBusTime = millis();
           this->delay(5000);
         }

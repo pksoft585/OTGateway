@@ -4,6 +4,11 @@
 #include "display/dt_pages.h"
 #include "display/espnow_data.h"
 
+#if defined(DISPLAY_TYPE_DIYLESS3)
+#include "display/dt_st7701.h"
+#include "display/dt_ui.h"
+#endif
+
 #if defined(DISPLAY_TYPE_GUITION)
 #include "display/dt_st7701.h"
 #include "display/dt_ui.h"
@@ -23,6 +28,38 @@ struct
 
 const char* net_ip_text = "";
 const char* temperatureUnit = "°C";
+
+#if defined(DISPLAY_TEMP_AHT20)
+// AHT20 sensor
+typedef struct {
+    float temperature;
+    float humidity;
+    int period;
+    uint32_t last_read;
+    bool read;
+    bool found;
+} SensorAHTX;
+
+SensorAHTX SensorAHT20 = {
+    .temperature = 0.0f,
+    .humidity = 0.0f,
+    .period = 10000,
+    .last_read = 0,
+    .read = false,
+    .found = false
+};
+
+// AHT20 sensor update
+void update_aht20()
+{
+    sensors_event_t humidity, temp;
+    if (aht20.getEvent(&humidity, &temp))
+    {
+        SensorAHT20.temperature = temp.temperature;
+        SensorAHT20.humidity = humidity.relative_humidity;
+    }
+}
+#endif
 
 // Display functions
 void displayOn()
@@ -238,8 +275,18 @@ static void collectDisplayValues()
         espnow_disp.dhwEnabled = g_pages[pageIndex(DisplayPage::DHW)].enabled;
         espnow_disp.language = g_last.common.language;
         espnow_disp.dispTimeout = g_pages[pageIndex(DisplayPage::DISP)].currentValue * 1000;
+#if defined(DISPLAY_TEMP_AHT20)
+        if (SensorAHT20.read)
+        {
+            espnow_disp.localTemperature = (int)(SensorAHT20.temperature * 10.0f);
+        } 
+        else
+        {
+            espnow_disp.localTemperature = TEMP_NOT_VALID;
+        }
+#endif
 /*    
-    Serial.printf("  >>> Display data - HeatTgt: %d, HeatEn: %d, HeatTu: %d, DhwTgt: %d, DhwEn: %d, BackTgt: %d, DisTim: %d, act: %d\n",
+    Serial.printf("  >>> Display data - HeatTgt: %d, HeatEn: %d, HeatTu: %d, DhwTgt: %d, DhwEn: %d, BackTgt: %d, DisTim: %d, Lng: %d, LocTemp: %d\n",
         espnow_disp.heatingTarget,
         espnow_disp.heatingEnabled ? 1 : 0,
         espnow_disp.heatingTurbo ? 1 : 0,
@@ -247,7 +294,8 @@ static void collectDisplayValues()
         espnow_disp.dhwEnabled ? 1 : 0,
         espnow_disp.backlightTarget,
         espnow_disp.dispTimeout,
-        espnow_disp.language
+        espnow_disp.language,
+        espnow_disp.localTemperature
     );
 */    
 }
@@ -291,6 +339,11 @@ private:
     void setup() override
     {
         temperatureUnit = (espnow_settings.unitSys == 0) ? "°C" : "°F";
+
+#if defined(DISPLAY_TEMP_AHT20)
+        SensorAHT20.found = dt_aht20;
+        SensorAHT20.read = SensorAHT20.found;
+#endif
 
 #if defined(DISPLAY_SPLASH_SCREEN)
         vTaskDelay(pdMS_TO_TICKS(display.splash_time_ms)); 
@@ -374,6 +427,17 @@ private:
             display.last_touch = current_time;
         }
         touch.last_state = touch.pressed;
+
+#if defined(DISPLAY_TEMP_AHT20)
+        if (SensorAHT20.read)
+        {
+            if ((current_time - SensorAHT20.last_read) > SensorAHT20.period)
+            {
+                SensorAHT20.last_read = current_time;
+                update_aht20();
+            }
+        }
+#endif
 
         if (displayGrayscaleMode != !espnow.paired)
         {

@@ -184,13 +184,16 @@ public:
 
     // set device class, name, value template for sensors
     // or name & value template for another sensors
-#if defined(DISPLAY_AHT20)
-    if (sSensor.type == Sensors::Type::BLUETOOTH ||
-        sSensor.type == Sensors::Type::AHT20) {
-#else
-    if (sSensor.type == Sensors::Type::BLUETOOTH) {
+    if (sSensor.type == Sensors::Type::BLUETOOTH
+#if defined(DISPLAY_TEMP_AHT20)
+        || sSensor.type == Sensors::Type::AHT20
 #endif
-      // available state topic
+#if defined(DISPLAY_TEMP_ESPNOW)
+        || sSensor.type == Sensors::Type::ESPNOW
+#endif
+    ) {
+
+    // available state topic
       doc[FPSTR(HA_AVAILABILITY)][1][FPSTR(HA_TOPIC)] = doc[FPSTR(HA_STATE_TOPIC)];
       doc[FPSTR(HA_AVAILABILITY)][1][FPSTR(HA_VALUE_TEMPLATE)] = JsonString(AVAILABILITY_SENSOR_CONN, true);
 

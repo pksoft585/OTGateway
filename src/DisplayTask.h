@@ -393,6 +393,11 @@ static void storeEspnowValues()
     settings.dhw.enabled = espnow_disp.dhwEnabled;
     settings.display.language = espnow_disp.language;
     settings.display.timeout_ms = espnow_disp.dispTimeout;
+    if (espnow_disp.localTemperature != TEMP_NOT_VALID)
+    {
+        SensorESPNOW.temperature = espnow_disp.localTemperature / 10.0f;
+        SensorESPNOW.found = true;
+    }
 
     display.to_save = true;
 }
@@ -403,7 +408,7 @@ static void storeEspnowValues()
 const char* net_ip_text = "";
 const char* temperatureUnit = "°C";
 
-#if defined(DISPLAY_AHT20)
+#if defined(DISPLAY_TEMP_AHT20)
 // AHT20 sensor update
 void update_aht20()
 {
@@ -522,13 +527,13 @@ static void collectPageValues()
     temperatureUnit = (settings.system.unitSystem == UnitSystem::METRIC) ? "°C" : "°F";
 
     g_last.current.language = settings.display.language;
-    g_last.current..netConnected = 0;
+    g_last.current.netConnected = 0;
     if (vars.network.connected)
     {
         switch (network->getUplink())
         {
             case NetworkMgr::Uplink::Wifi:
-                g_last.current..netConnected = 1;
+                g_last.current.netConnected = 1;
                 break;
 
             case NetworkMgr::Uplink::Ethernet:
@@ -750,7 +755,7 @@ private:
         normalizeDisplaySettings();
         temperatureUnit = (settings.system.unitSystem == UnitSystem::METRIC) ? "°C" : "°F";
 
-#if defined(DISPLAY_AHT20)
+#if defined(DISPLAY_TEMP_AHT20)
         SensorAHT20.found = dt_aht20;
 #endif
 
@@ -830,8 +835,7 @@ private:
         }
         touch.last_state = touch.pressed;
 
-
-#if defined(DISPLAY_AHT20)
+#if defined(DISPLAY_TEMP_AHT20)
         if (SensorAHT20.read)
         {
             if ((current_time - SensorAHT20.last_read) > SensorAHT20.period)

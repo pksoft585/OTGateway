@@ -278,6 +278,8 @@
         "ntcTemp": "NTC-sensor",
         "dallasTemp": "DALLAS-sensor",
         "bluetooth": "BLE-sensor",
+        "dht11": "DHT11-sensor",
+        "dht22": "DHT22-sensor",
         "aht20": "AHT20-sensor",
         "espnow": "ESPNOW sensor",
         "heatSetpointTemp": "Verwarming, insteltemperatuur",

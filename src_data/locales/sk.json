@@ -277,6 +277,8 @@
         "ntcTemp": "NTC senzor",
         "dallasTemp": "DALLAS senzor",
         "bluetooth": "BLE senzor",
+        "dht11": "DHT11 senzor",
+        "dht22": "DHT22 senzor",
         "aht20": "AHT20 senzor",
         "espnow": "ESPNOW senzor",
         "heatSetpointTemp": "Kúrenie, nastavená teplota",

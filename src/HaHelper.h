@@ -184,7 +184,7 @@ public:
 
     // set device class, name, value template for sensors
     // or name & value template for another sensors
-    if (sSensor.type == Sensors::Type::BLUETOOTH
+    if (sSensor.type == Sensors::Type::BLUETOOTH || sSensor.type == Sensors::Type::DHT11 || sSensor.type == Sensors::Type::DHT22
 #if defined(DISPLAY_TEMP_AHT20)
         || sSensor.type == Sensors::Type::AHT20
 #endif

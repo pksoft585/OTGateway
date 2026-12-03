@@ -278,6 +278,8 @@
         "ntcTemp": "NTC датчик",
         "dallasTemp": "DALLAS датчик",
         "bluetooth": "BLE датчик",
+        "dht11": "DHT11 датчик",
+        "dht22": "DHT22 датчик",
         "aht20": "AHT20 датчик",
         "espnow": "ESPNOW датчик",
         "heatSetpointTemp": "Отопление, температура уставки",

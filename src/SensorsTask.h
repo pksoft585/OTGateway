@@ -1,6 +1,9 @@
 #include <unordered_map>
 #include <OneWire.h>
 #include <DallasTemperature.h>
+#include <esp32DHT.h>
+
+#include <unordered_map>
 
 #if USE_BLE
   #include <NimBLEDevice.h>
@@ -70,10 +73,15 @@ protected:
   const unsigned int wirelessDisconnectTimeout = 600000u;
   const unsigned short dallasSearchInterval = 60000;
   const unsigned short dallasPollingInterval = 10000;
+  const unsigned short dhtPollingInterval = 15000;
   const unsigned short globalPollingInterval = 15000;
   #if USE_BLE
   const unsigned int bleSetDtInterval = 7200000;
   #endif
+
+  // DHT
+  DHT dhtInstance;
+  bool dhtIsPolling = false;
 
   std::unordered_map<uint8_t, OneWire> owInstances;
   std::unordered_map<uint8_t, DallasTemperature> dallasInstances;
@@ -126,6 +134,9 @@ protected:
       this->yield();
 
       pollingDallasSensors();
+      this->yield();
+
+      pollingDhtSensors();
       this->yield();
 
 #if defined(DISPLAY_TEMP_AHT20)
@@ -408,6 +419,102 @@ protected:
       }
     }
   }
+
+void pollingDhtSensors() {
+    static uint8_t lastPollingSensorId{0};
+    static std::unordered_map<uint8_t, unsigned long> lastPollingTime;
+
+    if (this->dhtIsPolling) {
+        return;
+    }
+
+    for (uint8_t sensorId = 0; sensorId <= Sensors::getMaxSensorId(); sensorId++) {
+        auto& sSensor = Sensors::settings[sensorId];
+
+        if (!sSensor.enabled || sSensor.purpose == Sensors::Purpose::NOT_CONFIGURED) {
+            continue;
+        }
+
+        if (sSensor.type != Sensors::Type::DHT11 && sSensor.type != Sensors::Type::DHT22) {
+            continue;
+        }
+
+        auto it = lastPollingTime.find(sSensor.gpio);
+        if (it != lastPollingTime.end() && millis() - it->second < dhtPollingInterval) {
+            continue;
+        }
+
+        const auto sensorGpio = static_cast<gpio_num_t>(sSensor.gpio);
+
+        DHT::Type sensorType = DHT::Type::DHT22;
+        if (sSensor.type == Sensors::Type::DHT11) {
+            sensorType = DHT::Type::DHT11;
+        }
+
+        if (lastPollingSensorId != sensorId || this->dhtInstance.getGpio() != sensorGpio ||  this->dhtInstance.getType() != sensorType) {
+
+            this->dhtInstance.reset();
+
+            this->dhtInstance.onData([this, sensorId, gpio = sSensor.gpio]
+                (float humidity, float temperature) {
+
+                auto& sSensor = Sensors::settings[sensorId];
+
+                Log.straceln(FPSTR(L_SENSORS_DHT), F("GPIO %hhu, sensor #%hhu '%s', temp: %.2f, humidity: %.2f%%"), sSensor.gpio, sensorId, sSensor.name, temperature, humidity                );
+
+                // Set temperature
+                Sensors::setValueById(sensorId, temperature, Sensors::ValueType::TEMPERATURE, true, true);
+
+                // Set humidity
+                Sensors::setValueById(sensorId, humidity, Sensors::ValueType::HUMIDITY, true, true);
+
+                auto& rSensor = Sensors::results[sensorId];
+                if (rSensor.signalQuality < 100) {
+                    rSensor.signalQuality++;
+                }
+
+                lastPollingTime[gpio] = millis();
+                this->dhtIsPolling = false;
+            });
+
+            this->dhtInstance.onError([this, sensorId, gpio = sSensor.gpio]
+                (DHT::Status status) {
+
+                auto& sSensor = Sensors::settings[sensorId];
+
+                Log.swarningln(FPSTR(L_SENSORS_DHT), F("GPIO %hhu, sensor #%hhu '%s': failed receiving data (err: %s)"), sSensor.gpio, sensorId, sSensor.name, DHT::statusToString(status));
+
+                auto& rSensor = Sensors::results[sensorId];
+                if (rSensor.signalQuality > 0) {
+                    rSensor.signalQuality--;
+                }
+
+                lastPollingTime[gpio] = millis();
+                this->dhtIsPolling = false;
+            });
+
+            if (this->dhtInstance.setup(sensorGpio, sensorType)) {
+                Log.sinfoln(FPSTR(L_SENSORS_DHT), F("Started on GPIO %hhu"), sSensor.gpio);
+
+            } else {
+                Log.swarningln(FPSTR(L_SENSORS_DHT), F("Failed to start on GPIO %hhu (err: %s)"), sSensor.gpio, DHT::statusToString(this->dhtInstance.getStatus()));
+
+                lastPollingTime[sSensor.gpio] = millis();
+                continue;
+            }
+        }
+
+        lastPollingSensorId = sensorId;
+
+        if (!this->dhtInstance.poll()) {
+            lastPollingTime[sSensor.gpio] = millis();
+        } else {
+            this->dhtIsPolling = true;
+        }
+
+        break;
+    }
+}
 
 #if defined(DISPLAY_TEMP_AHT20)
   void pollingAhtSensors() {

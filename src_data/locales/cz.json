@@ -160,7 +160,7 @@
 
       "scan": {
         "pos": "#",
-        "info": "Info"
+        "info": "Info",
         "unavailable": "Pro vyhledání sítí povolte WiFi."
       },
 
@@ -182,7 +182,7 @@
         "ethtype": "Typ Ethernetu",
         "w5500_head": "W5500 SPI piny",
         "lan8720_head": "LAN8720 RMII nastavení"
-     },
+      },
 
       "wifi": {
         "ssid": "SSID",
@@ -199,13 +199,14 @@
         "ip": "IP",
         "subnet": "Maska sítě",
         "gateway": "Brána",
-        "dns": "DNS"
+        "dns": "DNS",
         "connection": "Spojení",
         "connectionType": {
           "ethernet": "Ethernet",
           "wifi": "WiFi",
           "wifi-ap": "WiFi AP",
           "none": "Žádné"
+        }
       },
 
       "sta": {

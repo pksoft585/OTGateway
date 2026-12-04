@@ -160,7 +160,7 @@
 
       "scan": {
         "pos": "#",
-        "info": "Info"
+        "info": "Info",
         "unavailable": "Na vyhľadávanie sietí povoľte WiFi."
       },
 
@@ -181,7 +181,7 @@
         "clkmode": "Režim hodín",
         "ethtype": "Typ Ethernetu",
         "w5500_head": "W5500 SPI piny",
-        "lann8720_head": "Nastavenia LAN8720 RMII"
+        "lan8720_head": "Nastavenia LAN8720 RMII"
       },
 
       "wifi": {
@@ -199,13 +199,14 @@
         "ip": "IP",
         "subnet": "Maska siete",
         "gateway": "Brána",
-        "dns": "DNS"
+        "dns": "DNS",
         "connection": "Spojenie",
         "connectionType": {
           "ethernet": "Ethernet",
           "wifi": "WiFi",
           "wifi-ap": "WiFi AP",
           "none": "Žiadné"
+        }
       },
 
       "sta": {

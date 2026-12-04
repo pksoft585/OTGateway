@@ -102,7 +102,18 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
                 memcpy(&espnow_disp, incomingData, sizeof(displayValues));
                 Log.sinfoln(FPSTR(L_DISPLAY), F("Esp-now: Display data received"));
                 espnow.last_data = current_time;
-                espnow.received = true;
+                espnow.received = 1;
+            }
+            break;
+    
+        case DATA_TEMP: 
+            if (len == sizeof(tempValues))
+            {
+                memcpy(&espnow_temp, incomingData, sizeof(tempValues));
+                Log.sinfoln(FPSTR(L_SENSORS_ESPNOW), F("Esp-now: Temperature data, temp: %d, humidity: %d, timestamp: %lu"),
+                    espnow_temp.localTemperature, espnow_temp.localHumidity, static_cast<unsigned long>(espnow_temp.timestamp));
+                espnow.last_data = current_time;
+                espnow.received = 2;
             }
             break;
     
@@ -132,7 +143,8 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
                     espnow_pairing.msgType = PAIR_RESPONSE;
                     espnow_pairing.id = 0;
                     memcpy(espnow_pairing.macAddr, thermostatMac, 6);
-                    espnow_pairing.channel = thermostatChannel;
+                    espnow_pairing.channel = displayChannel;
+                    thermostatChannel = displayChannel;
 
 //                    Log.sinfoln(FPSTR(L_DISPLAY), F("Esp-now: Pairing response sending..."));
                     esp_err_t result = esp_now_send(displayMac, (uint8_t *) &espnow_pairing, sizeof(pairingData));
@@ -384,22 +396,68 @@ static bool collectEspnowValues()
 // Set display data
 static void storeEspnowValues()
 {
-    float temp = espnow_disp.heatingTarget / 10.0f;
-    settings.heating.target = temp;
-    settings.dhw.target = espnow_disp.dhwTarget;
-    settings.display.brightness = espnow_disp.backlightTarget;
-    settings.heating.enabled = espnow_disp.heatingEnabled;
-    settings.heating.turbo = espnow_disp.heatingTurbo;
-    settings.dhw.enabled = espnow_disp.dhwEnabled;
-    settings.display.language = espnow_disp.language;
-    settings.display.timeout_ms = espnow_disp.dispTimeout;
-    if (espnow_disp.localTemperature != TEMP_NOT_VALID)
+    switch (espnow.received)
     {
-        SensorESPNOW.temperature = espnow_disp.localTemperature / 10.0f;
-        SensorESPNOW.found = true;
-    }
+        case 1: {
+            float temp = espnow_disp.heatingTarget / 10.0f;
+            settings.heating.target = temp;
+            settings.dhw.target = espnow_disp.dhwTarget;
+            settings.display.brightness = espnow_disp.backlightTarget;
+            settings.heating.enabled = espnow_disp.heatingEnabled;
+            settings.heating.turbo = espnow_disp.heatingTurbo;
+            settings.dhw.enabled = espnow_disp.dhwEnabled;
+            settings.display.language = espnow_disp.language;
+            settings.display.timeout_ms = espnow_disp.dispTimeout;
 
-    display.to_save = true;
+            display.to_save = true;
+            break;
+        }    
+        case 2: {
+            SensorESPNOW.temperature = espnow_temp.localTemperature / 10.0f;
+            SensorESPNOW.humidity = espnow_temp.localHumidity;
+            SensorESPNOW.timestamp = espnow_temp.timestamp;
+            SensorESPNOW.found = true;
+
+            const uint32_t timestamp = espnow_temp.timestamp;
+            time_t now = time(nullptr);
+            struct tm timeInfo;
+            uint32_t currentTime = 0;
+
+            if (localtime_r(&now, &timeInfo)) {
+                currentTime = (timeInfo.tm_hour * 60) + timeInfo.tm_min;
+            }
+
+            uint32_t timeDiff = abs(static_cast<int>(currentTime) - static_cast<int>(timestamp));
+            timeDiff = min(timeDiff, 1440 - timeDiff);
+
+            if (timestamp >= 1440 || timeDiff > 5) {
+                char timeBuffer[8];
+
+                if (timestamp < 1440) {
+                    snprintf(timeBuffer, sizeof(timeBuffer), "%02lu:%02lu", static_cast<unsigned long>(timestamp / 60), static_cast<unsigned long>(timestamp % 60));
+                } else {
+                    strcpy(timeBuffer, "Invalid");
+                }
+
+                char logBuffer[128];
+                snprintf(logBuffer, sizeof(logBuffer), "Esp-now: Invalid sensor data! Temperature: %.1f C, humidity: %u %%, timestamp: %s",
+                    static_cast<double>(SensorESPNOW.temperature),
+                    static_cast<unsigned int>(SensorESPNOW.humidity),
+                    timeBuffer
+                );
+                Log.serrorln(FPSTR(L_DISPLAY), logBuffer);
+
+                    SensorESPNOW.temperature = 15.0f;
+                    SensorESPNOW.humidity = 0;
+                    SensorESPNOW.found = false;
+            }
+
+            break;
+        }    
+        default: {
+            return;
+        }
+    }
 }
 
 #else
@@ -717,10 +775,10 @@ private:
 
         if (espnow.initialized)
         {
-            if (espnow.received)
+            if (espnow.received > 0)
             {
-                espnow.received = false;
                 storeEspnowValues();
+                espnow.received = 0;
             }
 
             if ((current_time - display.last_save) > settings.display.save_time_ms)

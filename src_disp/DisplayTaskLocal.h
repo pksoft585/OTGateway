@@ -35,19 +35,25 @@ typedef struct {
     float temperature;
     float humidity;
     int period;
+    int snd_period;
     uint32_t last_read;
+    uint32_t last_snd;
     bool read;
     bool found;
+    uint32_t timestamp;
 } SensorAHTX;
 
-SensorAHTX SensorAHT20 = {
+  SensorAHTX SensorAHT20 = {
     .temperature = 0.0f,
     .humidity = 0.0f,
     .period = 10000,
+    .snd_period = 60000,
     .last_read = 0,
+    .last_snd = 0,
     .read = false,
-    .found = false
-};
+    .found = false,
+    .timestamp = 0
+  };
 
 // AHT20 sensor update
 void update_aht20()
@@ -57,6 +63,8 @@ void update_aht20()
     {
         SensorAHT20.temperature = temp.temperature;
         SensorAHT20.humidity = humidity.relative_humidity;
+        SensorAHT20.timestamp = espnow_therm.common.unixTime;
+        Serial.printf("AHT20 temperature: %.2f, humidity: %.2f%%\n", SensorAHT20.temperature, SensorAHT20.humidity);
     }
 }
 #endif
@@ -275,18 +283,10 @@ static void collectDisplayValues()
         espnow_disp.dhwEnabled = g_pages[pageIndex(DisplayPage::DHW)].enabled;
         espnow_disp.language = g_last.common.language;
         espnow_disp.dispTimeout = g_pages[pageIndex(DisplayPage::DISP)].currentValue * 1000;
-#if defined(DISPLAY_TEMP_AHT20)
-        if (SensorAHT20.read)
-        {
-            espnow_disp.localTemperature = (int)(SensorAHT20.temperature * 10.0f);
-        } 
-        else
-        {
-            espnow_disp.localTemperature = TEMP_NOT_VALID;
-        }
-#endif
+        espnow_disp.data = DATA_NOT_VALID;
+
 /*    
-    Serial.printf("  >>> Display data - HeatTgt: %d, HeatEn: %d, HeatTu: %d, DhwTgt: %d, DhwEn: %d, BackTgt: %d, DisTim: %d, Lng: %d, LocTemp: %d\n",
+    Serial.printf("  >>> Display data - HeatTgt: %d, HeatEn: %d, HeatTu: %d, DhwTgt: %d, DhwEn: %d, BackTgt: %d, DisTim: %d, Lng: %d, data: %d\n",
         espnow_disp.heatingTarget,
         espnow_disp.heatingEnabled ? 1 : 0,
         espnow_disp.heatingTurbo ? 1 : 0,
@@ -295,7 +295,7 @@ static void collectDisplayValues()
         espnow_disp.backlightTarget,
         espnow_disp.dispTimeout,
         espnow_disp.language,
-        espnow_disp.localTemperature
+        espnow_disp.data
     );
 */    
 }
@@ -350,16 +350,15 @@ private:
 #endif
 
         displayGrayscaleMode = !espnow.paired;
-        if (!espnow.received)
+        if (espnow.received == 0)
         {
             defaultPageValues();
             collectPageValues();
         }
         else
         {
-            espnow.received = false;
+            espnow.received = 0;
             collectPageValues();
-
         }
         createUI();
         renderPage(currentPage);
@@ -436,6 +435,19 @@ private:
                 SensorAHT20.last_read = current_time;
                 update_aht20();
             }
+            if (((current_time - SensorAHT20.last_snd) > SensorAHT20.snd_period) || ((espnow.paired and espnow.firstPairing) && (SensorAHT20.timestamp != 0)))
+            {
+                espnow.firstPairing = false;
+                SensorAHT20.last_snd = current_time;
+                if (espnow.to_sent == 0)
+                {
+                    espnow_temp.localTemperature = (int)roundf(SensorAHT20.temperature * 10.0f);
+                    espnow_temp.localHumidity = (int)roundf(SensorAHT20.humidity);
+                    espnow_temp.timestamp = SensorAHT20.timestamp;
+                    espnow_temp.data = DATA_NOT_VALID;
+                    espnow.to_sent = 2;
+                }
+            }
         }
 #endif
 
@@ -453,19 +465,19 @@ private:
             }
         }
 
-        if (espnow.received)
+        if (espnow.received > 0)
         {
-            espnow.received = false;
+            espnow.received = 0;
             collectPageValues();
         }
 
         if ((current_time - display.last_save) > display.save_time_ms)
         {
             display.last_save = current_time;
-            if (display.to_save && !espnow.to_sent)
+            if (display.to_save && (espnow.to_sent == 0))
             {
                 collectDisplayValues();
-                espnow.to_sent = true;
+                espnow.to_sent = 1;
                 display.to_save = false;
             }
         }

@@ -486,7 +486,9 @@ typedef struct {
     float temperature;
     float humidity;
     int period;
+    int snd_period;
     uint32_t last_read;
+    uint32_t last_snd;
     bool read;
     bool found;
 } SensorAHTX;
@@ -495,7 +497,9 @@ typedef struct {
     .temperature = 0.0f,
     .humidity = 0.0f,
     .period = 10000,
+    .snd_period = 60000,
     .last_read = 0,
+    .last_snd = 0,
     .read = false,
     .found = false
   };
@@ -505,14 +509,18 @@ typedef struct {
 #if defined(DISPLAY_TEMP_ESPNOW)
 typedef struct {
     float temperature;
+    float humidity;
     bool read;
     bool found;
+    uint32_t timestamp;
 } SensorEspNowX;
 
   SensorEspNowX SensorESPNOW = {
     .temperature = 0.0f,
+    .humidity = 0.0f,
     .read = false,
-    .found = false
+    .found = false,
+    .timestamp = 0
   };
 #endif
 

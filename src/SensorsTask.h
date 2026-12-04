@@ -536,15 +536,12 @@ void pollingDhtSensors() {
 
       SensorAHT20.read = true;
 
-      Log.straceln(
-        FPSTR(L_SENSORS_AHT20), F("Sensor AHT20 '%s', temp: %.2f, humidity: %.2f%%"),
-        sSensor.name, SensorAHT20.temperature, SensorAHT20.humidity
-      );
+      Log.straceln(FPSTR(L_SENSORS_AHT20), F("Sensor AHT20 '%s', temp: %.2f, humidity: %.2f%%"), sSensor.name, SensorAHT20.temperature, SensorAHT20.humidity);
 
       // set temp
-      Sensors::setValueById(sensorId, SensorAHT20.temperature, Sensors::ValueType::TEMPERATURE, true, true);
+      Sensors::setValueById(sensorId, SensorAHT20.temperature, Sensors::ValueType::TEMPERATURE, true, SensorAHT20.found);
       // set humidity
-      Sensors::setValueById(sensorId, SensorAHT20.humidity, Sensors::ValueType::HUMIDITY, true, true);
+      Sensors::setValueById(sensorId, SensorAHT20.humidity, Sensors::ValueType::HUMIDITY, true, SensorAHT20.found);
 
       break;
     }
@@ -568,13 +565,12 @@ void pollingDhtSensors() {
 
       SensorESPNOW.read = true;
 
-      Log.straceln(
-        FPSTR(L_SENSORS_ESPNOW), F("Sensor EspNow '%s', temp: %.2f"),
-        sSensor.name, SensorESPNOW.temperature
-      );
+      Log.straceln(FPSTR(L_SENSORS_ESPNOW), F("Sensor EspNow '%s', temp: %.2f, humidity: %.2f%%"), sSensor.name, SensorESPNOW.temperature, SensorESPNOW.humidity);
 
       // set temp
-      Sensors::setValueById(sensorId, SensorESPNOW.temperature, Sensors::ValueType::TEMPERATURE, true, true);
+      Sensors::setValueById(sensorId, SensorESPNOW.temperature, Sensors::ValueType::TEMPERATURE, true, SensorESPNOW.found);
+      // set humidity
+      Sensors::setValueById(sensorId, SensorESPNOW.humidity, Sensors::ValueType::HUMIDITY, true, SensorESPNOW.found);
 
       break;
     }

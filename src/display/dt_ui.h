@@ -73,11 +73,11 @@ static inline void setVisible(lv_obj_t* obj, bool visible)
 
     if (visible)
     {
-        lv_obj_clear_flag(obj, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(obj, false);
     }    
     else
     {
-        lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_hidden(obj, true);
     }    
 }
 
@@ -123,8 +123,8 @@ void createUI()
 
     lv_obj_set_style_bg_color(scr, lv_color_black(), 0);
 
-    lv_obj_clear_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_clear_flag(scr, LV_OBJ_FLAG_SCROLL_ON_FOCUS);
+    lv_obj_set_scrollable(scr, false);
+    lv_obj_set_scroll_on_focus(scr, false);
     lv_obj_set_scrollbar_mode(scr, LV_SCROLLBAR_MODE_OFF);
 
     initStyles();
@@ -133,8 +133,8 @@ void createUI()
     lv_obj_set_size(ui.root, DISP_WIDTH, DISP_HEIGHT);
     lv_obj_set_pos(ui.root, 0, 0);
 
-    lv_obj_clear_flag(ui.root, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_clear_flag(ui.root, LV_OBJ_FLAG_SCROLL_ON_FOCUS);
+    lv_obj_set_scrollable(ui.root, false);
+    lv_obj_set_scroll_on_focus(ui.root, false);
 
     lv_obj_set_style_border_width(ui.root, 0, 0);
     lv_obj_set_style_radius(ui.root, 0, 0);
@@ -166,7 +166,7 @@ void createUI()
     ui.icon_flame = lv_label_create(ui.root);
     lv_obj_set_style_text_font(ui.icon_flame, &mdi_24, 0);
     lv_obj_align(ui.icon_flame, LV_ALIGN_CENTER, 0, 120);
-    lv_obj_add_flag(ui.icon_flame, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(ui.icon_flame, true);
 
     // ---- TIME ----
     ui.time = lv_label_create(ui.root);
@@ -184,7 +184,7 @@ void createUI()
     lv_obj_set_style_arc_color(ui.arc, arc_color, LV_PART_MAIN);
     lv_obj_set_style_arc_width(ui.arc, 24, LV_PART_INDICATOR);
     lv_obj_set_style_bg_color(ui.arc, lv_color_white(), LV_PART_KNOB);
-    lv_obj_add_flag(ui.arc, LV_OBJ_FLAG_ADV_HITTEST);
+    lv_obj_set_adv_hittest(ui.arc, true);
     lv_obj_set_style_pad_all(ui.arc, 0, LV_PART_KNOB);
 
     // ---- ACTION ----
@@ -216,7 +216,7 @@ void createUI()
     ui.btn_main1 = lv_button_create(ui.root);
     lv_obj_set_size(ui.btn_main1, 100, 50);
     lv_obj_align(ui.btn_main1, LV_ALIGN_BOTTOM_RIGHT, -120, -5);
-    lv_obj_add_flag(ui.btn_main1, LV_OBJ_FLAG_CHECKABLE);
+    lv_obj_set_checkable(ui.btn_main1, true);
 
     lv_obj_add_style(ui.btn_main1, &style_btn_off, LV_PART_MAIN);
     lv_obj_add_style(ui.btn_main1, &style_btn_on, LV_STATE_CHECKED);    
@@ -229,7 +229,7 @@ void createUI()
     ui.btn_main2 = lv_button_create(ui.root);
     lv_obj_set_size(ui.btn_main2, 100, 50);
     lv_obj_align(ui.btn_main2, LV_ALIGN_BOTTOM_RIGHT, -230, -5);
-    lv_obj_add_flag(ui.btn_main2, LV_OBJ_FLAG_CHECKABLE);
+    lv_obj_set_checkable(ui.btn_main2, true);
 
     lv_obj_add_style(ui.btn_main2, &style_btn_off, LV_PART_MAIN);
     lv_obj_add_style(ui.btn_main2, &style_btn_on, LV_STATE_CHECKED);

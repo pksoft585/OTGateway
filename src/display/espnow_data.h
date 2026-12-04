@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include "dt_pages.h"
 
-#define TEMP_NOT_VALID 0xFFFF
+#define DATA_NOT_VALID 0xFFFF
 
 #pragma pack(push, 1)
 
@@ -12,7 +12,8 @@ enum MessageType : uint8_t {
     PAIR_RESPONSE,
     DATA_TERM,
     DATA_DISP,
-    HEARTBEAT 
+    HEARTBEAT,
+    DATA_TEMP 
 };
 
 struct pValues {
@@ -54,7 +55,16 @@ struct displayValues {
     bool dhwEnabled = false;
     Language language = Language::EN;
     uint32_t dispTimeout = 30000;
-    int localTemperature = TEMP_NOT_VALID;
+    int data = DATA_NOT_VALID;
+};
+
+struct tempValues {
+    uint8_t msgType = DATA_TEMP;
+    uint8_t id = 1;
+    int localTemperature = DATA_NOT_VALID;
+    int localHumidity = DATA_NOT_VALID;
+    uint32_t timestamp = 0;
+    int data = DATA_NOT_VALID;
 };
 
 struct settingsValues {
@@ -78,6 +88,7 @@ struct heartbeatData {
 
 static thermostatValues espnow_therm;
 static displayValues espnow_disp;
+static tempValues espnow_temp;
 static settingsValues espnow_settings;
 static pairingData espnow_pairing;
 static heartbeatData espnow_heartbeat;
@@ -86,8 +97,9 @@ struct
 {
     bool initialized = false;
     bool paired = false;
-    bool to_sent = false;
-    bool received = false;
+    bool firstPairing = true;
+    uint8_t to_sent = 0;
+    uint8_t received = 0;
     uint32_t last_data = 0;
     uint32_t timeout_ms = 15000; 
     uint32_t lastPairAttempt = 0;
@@ -102,7 +114,7 @@ uint8_t displayChannel = 6;
 uint8_t thermostatChannel = 6;
 
 uint8_t current_scan_channel = 1; 
-const uint16_t CHANNEL_SWITCH_DELAY = 1000;
+const uint16_t CHANNEL_SWITCH_DELAY = 5000;
 
 static void defaultPageValues()
 {

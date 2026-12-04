@@ -2328,7 +2328,7 @@ void sensorResultToJson(const uint8_t sensorId, JsonVariant dst) {
 #if defined(DISPLAY_TEMP_ESPNOW)
   } else if (sSensor.type == Sensors::Type::ESPNOW) {
     dst[FPSTR(S_TEMPERATURE)] = roundf(rSensor.values[static_cast<uint8_t>(Sensors::ValueType::TEMPERATURE)], 3);
-    dst[FPSTR(S_HUMIDITY)] = 0;
+    dst[FPSTR(S_HUMIDITY)] = roundf(rSensor.values[static_cast<uint8_t>(Sensors::ValueType::HUMIDITY)], 3);
 #endif
 
   } else {

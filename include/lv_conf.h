@@ -3,7 +3,7 @@
 #define LV_CONF_H
 
 /* Basic */
-#define LV_COLOR_DEPTH           16
+#define LV_COLOR_FORMAT_DEFAULT LV_COLOR_FORMAT_RGB565
 #define LV_COLOR_16_SWAP         0
 #define LV_USE_SYMBOL            1
 #define LV_USE_PNG               1

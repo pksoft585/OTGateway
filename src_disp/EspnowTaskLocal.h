@@ -48,6 +48,7 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
                 addPeer(thermostatMac, thermostatChannel);
                 
                 espnow.paired = true;
+                espnow.firstPairing = true;
                 espnow.last_data = current_time;
                 espnow.lastPairAttempt = current_time; 
                 Serial.println("Esp-now: Thermostat paired");
@@ -60,7 +61,7 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
                 memcpy(&espnow_therm, incomingData, sizeof(thermostatValues));
                 Serial.println("Esp-now: Thermostat data received");
                 espnow.last_data = current_time;
-                espnow.received = true;
+                espnow.received = 1;
             }
             break;
 
@@ -152,6 +153,7 @@ private:
     void loop() override
     {
         uint32_t current_time = millis();
+        esp_err_t result;
 
         if (!espnow.paired)
         {
@@ -204,24 +206,45 @@ private:
                 espnow.paired = false;
                 esp_now_del_peer(thermostatMac);
                 current_scan_channel = thermostatChannel - 1;
+
+#if defined(DISPLAY_TEMP_AHT20)
+                SensorAHT20.timestamp = 0;
+#endif
+
             }
 
-            if (espnow.to_sent)
+            if (espnow.to_sent > 0)
             {
 /* Debug
-                Serial.println("Esp-now: Display data sending...");
+                Serial.printf("Esp-now: Display data sending: %d\n", espnow.to_sent);
 */
-                esp_err_t result = esp_now_send(thermostatMac, (uint8_t *)&espnow_disp, sizeof(displayValues));
-                if (result == ESP_OK)
+                switch (espnow.to_sent)
                 {
-                    Serial.println("Esp-now: Display data sent");
-                }
-                else
-                {
-                    Serial.printf("Esp-now: Display data sending error: %d!\n", result);
-                }
+                    case 1:
+                        result = esp_now_send(thermostatMac, (uint8_t *)&espnow_disp, sizeof(displayValues));
+                        if (result == ESP_OK)
+                        {
+                            Serial.println("Esp-now: Display data sent");
+                        }
+                        else
+                        {
+                            Serial.printf("Esp-now: Display data sending error: %d!\n", result);
+                        }
+                        break;
+                    case 2:
+                        result = esp_now_send(thermostatMac, (uint8_t *)&espnow_temp, sizeof(tempValues));
+                        if (result == ESP_OK)
+                        {
+                            Serial.println("Esp-now: Temperature data sent");
+                        }
+                        else
+                        {
+                            Serial.printf("Esp-now: Temperature data sending error: %d!\n", result);
+                        }
+                        break;
+                }   
 
-                espnow.to_sent = false;
+                espnow.to_sent = 0;
             }
         }
     }    

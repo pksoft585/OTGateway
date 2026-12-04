@@ -518,19 +518,16 @@ void pollingDhtSensors() {
 
 #if defined(DISPLAY_TEMP_AHT20)
   void pollingAhtSensors() {
+    SensorAHT20.read = false;
+
     for (uint8_t sensorId = 0; sensorId <= Sensors::getMaxSensorId(); sensorId++) {
       auto& sSensor = Sensors::settings[sensorId];
       
       if (!sSensor.enabled || sSensor.type != Sensors::Type::AHT20 || sSensor.purpose == Sensors::Purpose::NOT_CONFIGURED) {
-        SensorAHT20.read = false;
         continue;
       }
       if (!SensorAHT20.found) {
-        SensorAHT20.read = false;
-        Log.swarningln(
-          FPSTR(L_SENSORS_AHT20), F("Sensor AHT20 '%s': not initialized"),
-          sSensor.name
-        );
+        Log.swarningln(FPSTR(L_SENSORS_AHT20), F("Sensor AHT20 '%s': not initialized"), sSensor.name);
         continue;
       }
 
@@ -542,24 +539,22 @@ void pollingDhtSensors() {
       Sensors::setValueById(sensorId, SensorAHT20.temperature, Sensors::ValueType::TEMPERATURE, true, SensorAHT20.found);
       // set humidity
       Sensors::setValueById(sensorId, SensorAHT20.humidity, Sensors::ValueType::HUMIDITY, true, SensorAHT20.found);
-
-      break;
     }
   }
 #endif
 
 #if defined(DISPLAY_TEMP_ESPNOW)
   void pollingEspNowSensors() {
+    SensorESPNOW.read = false;
+
     for (uint8_t sensorId = 0; sensorId <= Sensors::getMaxSensorId(); sensorId++) {
       auto& sSensor = Sensors::settings[sensorId];
       
       if (!sSensor.enabled || sSensor.type != Sensors::Type::ESPNOW || sSensor.purpose == Sensors::Purpose::NOT_CONFIGURED) {
-        SensorESPNOW.read = false;
         continue;
       }
-
       if (!SensorESPNOW.found) {
-        SensorESPNOW.read = false;
+        Log.swarningln(FPSTR(L_SENSORS_ESPNOW), F("Sensor EspNow '%s': not initialized"), sSensor.name);
         continue;
       }
 
@@ -571,8 +566,6 @@ void pollingDhtSensors() {
       Sensors::setValueById(sensorId, SensorESPNOW.temperature, Sensors::ValueType::TEMPERATURE, true, SensorESPNOW.found);
       // set humidity
       Sensors::setValueById(sensorId, SensorESPNOW.humidity, Sensors::ValueType::HUMIDITY, true, SensorESPNOW.found);
-
-      break;
     }
   }
 #endif

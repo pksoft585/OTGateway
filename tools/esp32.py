@@ -20,6 +20,14 @@
 
 Import("env")
 
+for key in ("CCFLAGS", "CFLAGS", "CXXFLAGS", "LINKFLAGS"):
+    if key in env:
+        env[key] = [
+            f for f in env[key]
+            if not (isinstance(f, str) and (f == "-flto" or f.startswith("-flto=")))
+        ]
+env.Append(CCFLAGS=["-flto=1"], LINKFLAGS=["-flto=1"])
+
 platform = env.PioPlatform()
 
 import sys

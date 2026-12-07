@@ -31,6 +31,16 @@ def no_exception_link_flags(sdk_directory):
   return ["-Wl,--wrap=" + symbol for symbol in symbols] + forced[0].split()
 
 
+def disable_lto(build_env):
+  for key in ("CCFLAGS", "CFLAGS", "CXXFLAGS", "LINKFLAGS"):
+    if key in build_env:
+      build_env[key] = [
+        f for f in build_env[key]
+        if not (isinstance(f, str) and (f == "-flto" or f.startswith("-flto=")))
+      ]
+  build_env.Append(CCFLAGS=["-flto=1"], LINKFLAGS=["-flto=1"])
+
+
 def configure_after_build_sdk_flags(build_env, frameworks):
   result = build_frameworks(frameworks)
   # CMake already supplies the linker scripts and flags for the intermediate SDK image.
@@ -52,6 +62,7 @@ def configure_after_build_sdk_flags(build_env, frameworks):
     link_flags += no_exception_link_flags(sdk_directory)
 
   build_env.Append(LINKFLAGS=link_flags)
+  disable_lto(build_env)
   return result
 
 

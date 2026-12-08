@@ -3543,7 +3543,7 @@ SettingResult fromJson(const JsonVariantConst src, Sensors::Settings& dst) {
         bool unique = true;
         if (Sensors::settings != nullptr && !slug.empty()) {
           // The caller holds Sensors::mutex while checking configured sensor slugs.
-          for (uint8_t id = 0; id <= Sensors::getMaxSensorId(); id++) {
+          for (uint8_t id = 0; id <= Sensors::getMaxId(); id++) {
             if (&Sensors::settings[id] != &dst && slug == Sensors::settings[id].slug) {
               unique = false;
               break;
@@ -3686,7 +3686,7 @@ SettingResult fromJson(const JsonVariantConst src, Sensors::Settings& dst) {
         valid = true;
 
       } else if (dst.type == Sensors::Type::NTC_10K_TEMP) {
-        valid = GPIO_IS_VALID_INPUT(value);
+        valid = GPIO_IS_VALID_ANALOG(value);
 
       } else {
         valid = GPIO_IS_VALID_INPUT(value) && GPIO_IS_VALID_OUTPUT(value);
@@ -3823,19 +3823,20 @@ JsonVariant toJson(const Sensors::Settings& sSensor, const Sensors::Result& rSen
   dst[S_CONNECTED] = rSensor.connected;
   dst[S_SIGNAL_QUALITY] = rSensor.signalQuality;
 
-  if (sSensor.type == Sensors::Type::BLUETOOTH) {
-    dst[S_TEMPERATURE] = roundf(convertTemp(rSensor.values[static_cast<uint8_t>(Sensors::ValueType::TEMPERATURE)], UnitSystem::METRIC, settings.system.unitSystem), 3);
-    dst[S_HUMIDITY] = roundf(rSensor.values[static_cast<uint8_t>(Sensors::ValueType::HUMIDITY)], 3);
-    dst[S_BATTERY] = roundf(rSensor.values[static_cast<uint8_t>(Sensors::ValueType::BATTERY)], 1);
-    dst[S_RSSI] = roundf(rSensor.values[static_cast<uint8_t>(Sensors::ValueType::RSSI)], 0);
+  const auto& [primary, humidity, battery, rssi] = rSensor.values;
+  if (sSensor.type == Sensors::Type::BLUETOOTH || sSensor.type == Sensors::Type::DHT11 || sSensor.type == Sensors::Type::DHT22) {
+    dst[S_TEMPERATURE] = roundf(convertTemp(primary, UnitSystem::METRIC, settings.system.unitSystem), 3);
+    dst[S_HUMIDITY] = roundf(humidity, 3);
 
-  } else if (sSensor.type == Sensors::Type::DHT11 || sSensor.type == Sensors::Type::DHT22) {
-    dst[S_TEMPERATURE] = roundf(convertTemp(rSensor.values[static_cast<uint8_t>(Sensors::ValueType::TEMPERATURE)], UnitSystem::METRIC, settings.system.unitSystem), 3);
-    dst[S_HUMIDITY] = roundf(rSensor.values[static_cast<uint8_t>(Sensors::ValueType::HUMIDITY)], 3);
+    if (sSensor.type == Sensors::Type::BLUETOOTH) {
+      dst[S_BATTERY] = roundf(battery, 1);
+      dst[S_RSSI] = roundf(rssi, 0);
+    }
 
   } else {
-    dst[S_VALUE] = roundf(Sensors::convertValue(sSensor, Sensors::ValueType::PRIMARY, rSensor.values[static_cast<uint8_t>(Sensors::ValueType::PRIMARY)], UnitSystem::METRIC, settings.system.unitSystem), 3);
+    dst[S_VALUE] = roundf(Sensors::convertValue(sSensor, Sensors::ValueType::PRIMARY, primary, UnitSystem::METRIC, settings.system.unitSystem), 3);
   }
+
   return dst;
 }
 
@@ -3843,6 +3844,7 @@ JsonVariant toJson(const uint8_t sensorId, JsonVariant dst) {
   if (const auto snapshot = Sensors::getSnapshot(sensorId)) {
     return toJson(snapshot->settings, snapshot->result, dst);
   }
+
   return dst;
 }
 

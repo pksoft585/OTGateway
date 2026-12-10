@@ -25,6 +25,8 @@
               <option value="it">IT</option>
               <option value="nl">NL</option>
               <option value="ru">RU</option>
+              <option value="cz">CZ</option>
+              <option value="sk">SK</option>
             </select>
           </li>
         </ul>
@@ -996,6 +998,82 @@
             </form>
           </div>
         </details>
+        <div id="display-settings-section" class="hidden">
+          <hr />
+
+          <details>
+            <summary><b data-i18n>settings.section.display</b></summary>
+            <div>
+              <div id="display-settings-busy" aria-busy="true"></div>
+              <form action="/api/settings/display" id="display-settings" data-section="display" class="hidden">
+                <div class="grid">
+                  <label>
+                    <span data-i18n>settings.display.temp.min</span>
+                    <input type="number" inputmode="numeric" name="minTemp" min="0" max="29" step="1" required>
+                  </label>
+
+                  <label>
+                    <span data-i18n>settings.display.temp.max</span>
+                    <input type="number" inputmode="numeric" name="maxTemp" min="30" max="90" step="1" required>
+                  </label>
+                </div>
+                <div class="grid">
+                  <label>
+                    <span data-i18n>settings.display.brightness.title</span>
+                    <input type="number" inputmode="numeric" name="brightness" min="0" max="100" step="1" required>
+                    <small data-i18n>settings.display.brightness.note</small>
+                  </label>
+
+                  <label>
+                    <span data-i18n>settings.display.timeout.title</span>
+                    <input type="number" inputmode="numeric" name="timeout_ms" min="0" max="120" step="1" required>
+                    <small data-i18n>settings.display.timeout.note</small>
+                  </label>
+                </div>
+
+                <fieldset>
+                  <legend data-i18n>settings.display.language.title</legend>
+                  <label>
+                    <input type="radio" name="language" value="0" />
+                    <span data-i18n>settings.display.language.en</span>
+                  </label>
+
+                  <label>
+                    <input type="radio" name="language" value="1" />
+                    <span data-i18n>settings.display.language.cn</span>
+                  </label>
+
+                  <label>
+                    <input type="radio" name="language" value="2" />
+                    <span data-i18n>settings.display.language.it</span>
+                  </label>
+
+                  <label>
+                    <input type="radio" name="language" value="3" />
+                    <span data-i18n>settings.display.language.nl</span>
+                  </label>
+
+                  <label>
+                    <input type="radio" name="language" value="4" />
+                    <span data-i18n>settings.display.language.ru</span>
+                  </label>
+
+                  <label>
+                    <input type="radio" name="language" value="5" />
+                    <span data-i18n>settings.display.language.cz</span>
+                  </label>
+
+                  <label>
+                    <input type="radio" name="language" value="6" />
+                    <span data-i18n>settings.display.language.sk</span>
+                  </label>
+                </fieldset>
+
+                <button type="submit" data-i18n>button.save</button>
+              </form>
+            </div>
+          </details>
+        </div>
       </article>
     </main>
 
@@ -1259,6 +1337,13 @@
             setCheckboxValue("[name='output[on_fault]']", data.cascade_control.output.on_fault, form);
             setCheckboxValue("[name='output[on_loss_connection]']", data.cascade_control.output.on_loss_connection, form);
             setCheckboxValue("[name='output[on_enabled_heating]']", data.cascade_control.output.on_enabled_heating, form);
+
+          } else if (section === 'display') {
+            setInputValue("[name='brightness']", data.display.brightness, {}, form);
+            setInputValue("[name='timeout_ms']", data.display.timeout_ms, {}, form);
+            setRadioValue("[name='language']", data.display.language, form);
+            setInputValue("[name='minTemp']", data.display.minTemp, {}, form);
+            setInputValue("[name='maxTemp']", data.display.maxTemp, {}, form);
 
           } else if (section === 'heating') {
             setInputValue("[name='min_temp']", Number(data.heating.min_temp.toFixed(1)), {
@@ -1528,6 +1613,17 @@
         setupSettingsForm('#mqtt-settings', ['server', 'user', 'password', 'prefix', 'ha_discovery_prefix']);
         setupSettingsForm('#extpump-settings');
         setupSettingsForm('#cc-settings');
+        setupSettingsForm('#display-settings');
+
+        getSettings('display').then((display) => {
+          const section = document.getElementById('display-settings-section');
+          if (section) {
+            section.classList.toggle('hidden', !display.enabled);
+          }
+          if (display.enabled) {
+            loadSection(document.getElementById('display-settings'), display);
+          }
+        }).catch(() => {});
 
         document.querySelector('#portal-settings .refresh').addEventListener('click', async (event) => {
           if (!confirm(i18n('settings.portal.apiToken.refreshConfirm'))) {

@@ -25,6 +25,8 @@
               <option value="it">IT</option>
               <option value="nl">NL</option>
               <option value="ru">RU</option>
+              <option value="cz">CZ</option>
+              <option value="sk">SK</option>
             </select>
           </li>
         </ul>
@@ -120,6 +122,8 @@
                       <option value="52" data-i18n>sensors.types.bluetooth</option>
                       <option value="53" data-i18n>sensors.types.dht11</option>
                       <option value="54" data-i18n>sensors.types.dht22</option>
+                      <option value="55" data-i18n>sensors.types.aht20</option>
+                      <option value="56" data-i18n>sensors.types.espnow</option>
                       <option value="253" data-i18n>sensors.types.heatSetpointTemp</option>
                       <option value="254" data-i18n>sensors.types.manual</option>
                       <option value="255" data-i18n>sensors.types.notConfigured</option>
@@ -298,6 +302,20 @@
                 case 53:
                 case 54:
                   parentGpio.classList.remove("hidden");
+                  parentAddress.classList.add("hidden");
+                  address.removeAttribute("pattern");
+                  break;
+
+                // AHT20
+                case 55:
+                  parentGpio.classList.add("hidden");
+                  parentAddress.classList.add("hidden");
+                  address.removeAttribute("pattern");
+                  break;
+
+                // ESPNOW
+                case 56:
+                  parentGpio.classList.add("hidden");
                   parentAddress.classList.add("hidden");
                   address.removeAttribute("pattern");
                   break;

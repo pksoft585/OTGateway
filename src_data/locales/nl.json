@@ -279,6 +279,8 @@
         "bluetooth": "BLE-sensor",
         "dht11": "DHT11-sensor",
         "dht22": "DHT22-sensor",
+        "aht20": "AHT20-sensor",
+        "espnow": "ESPNOW sensor",
         "heatSetpointTemp": "Verwarming, insteltemperatuur",
         "manual": "Handmatig via MQTT/API",
         "notConfigured": "Niet geconfigureerd"
@@ -320,7 +322,8 @@
         "ot": "OpenTherm-instellingen",
         "mqtt": "MQTT-instellingen",
         "extPump": "Instellingen externe pomp",
-        "cascadeControl": "Instellingen cascaderegeling"
+        "cascadeControl": "Instellingen cascaderegeling",
+        "display": "Display-instellingen"
       },
       "enable": "Inschakelen",
       "note": {
@@ -532,6 +535,30 @@
         "postCirculationTime": "Nacirculatietijd <small>(min)</small>",
         "antiStuckInterval": "Anti-vastloopinterval <small>(dagen)</small>",
         "antiStuckTime": "Anti-vastlooptijd <small>(min)</small>"
+      },
+      "display": {
+        "brightness": {
+          "title": "Luminositeit",
+          "note": "0 - 100 %"
+        },
+        "timeout": {
+          "title": "Display time-out",
+          "note": "0 = altijd aangezet"
+        }, 
+        "temp": {
+          "min": "Minimumtemperatuur",
+          "max": "Maximumtemperatuur"
+        },
+        "language": {
+          "title": "Displaytaal",
+          "en": "Engels",
+          "cn": "Chinees",
+          "it": "Italiaans",
+          "nl": "Nederlands",
+          "ru": "Russisch",
+          "cz": "Tsjechisch",
+          "sk": "Slowaaks"        
+        }
       },
       "cascadeControl": {
         "input": {

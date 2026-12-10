@@ -1,0 +1,634 @@
+{
+  "values": {
+    "logo": "OpenTherm Gateway",
+    "nav": {
+      "license": "Licence",
+      "source": "Zdrojový kód",
+      "help": "Nápověda",
+      "issues": "Problémy a dotazy",
+      "releases": "Vydání"
+    },
+    "units": {
+      "days": "d.",
+      "hours": "h.",
+      "min": "min.",
+      "sec": "s.",
+      "dbm": "dBm",
+      "mhz": "MHz",
+      "kw": "kW",
+      "rpm": "ot./min",
+      "ppm": "ppm",
+      "byte": "bajt",
+      "mbyte": "MB",
+      "liter": "l",
+      "gallon": "gal"
+    },
+    "button": {
+      "upgrade": "Aktualizovat",
+      "restart": "Restartovat",
+      "save": "Uložit",
+      "saved": "Uloženo",
+      "refresh": "Obnovit",
+      "search": "Hledat",
+      "close": "Zavřít",
+      "restore": "Obnovit",
+      "restored": "Obnoveno",
+      "backup": "Záloha",
+      "wait": "Čekejte...",
+      "uploading": "Nahrávání...",
+      "success": "Úspěch",
+      "error": "Chyba"
+    },
+    "index": {
+      "title": "OpenTherm Gateway",
+      "section": {
+        "network": "Síť",
+        "system": "Systém"
+      },
+      "system": {
+        "build": {
+          "title": "Build",
+          "version": "Verze",
+          "commit": "Commit",
+          "date": "Datum",
+          "core": "Core",
+          "sdk": "SDK"
+        },
+        "uptime": "Doba běhu",
+        "memory": {
+          "heap": "Paměť (heap)",
+          "psram": "Paměť (PSRAM)",
+          "maxFreeBlock": "max. volný blok",
+          "min": "min"
+        },
+        "board": "Deska",
+        "chip": {
+          "model": "Čip",
+          "cores": "Jádra",
+          "freq": "frekvence"
+        },
+        "flash": {
+          "size": "Velikost Flash"
+        },
+        "lastResetReason": "Důvod posledního restartu",
+        "coreDump": "Core dump"
+      }
+    },
+    "dashboard": {
+      "name": "Dashboard",
+      "title": "Dashboard - OpenTherm Gateway",
+      "section": {
+        "control": "Ovládání",
+        "states": "Stavy",
+        "sensors": "Senzory",
+        "diag": "OpenTherm diagnostika"
+      },
+      "thermostat": {
+        "heating": "Topení",
+        "dhw": "TUV",
+        "currentTemp": "Aktuální",
+        "enable": "Povolit",
+        "turbo": "Turbo režim"
+      },
+      "notify": {
+        "fault": {
+          "title": "Aktivní porucha kotle!",
+          "note": "Doporučuje se zkontrolovat kotel a prostudovat dokumentaci pro interpretaci chybového kódu:"
+        },
+        "diag": {
+          "title": "Aktivní diagnostický stav kotle!",
+          "note": "Možná váš kotel potřebuje servis? Doporučuje se prostudovat dokumentaci pro interpretaci diagnostického kódu:"
+        },
+        "reset": "Zkusit reset"
+      },
+      "states": {
+        "mNetworkConnected": "Síťové připojení",
+        "mMqttConnected": "MQTT připojení",
+        "mEmergencyState": "Nouzový režim",
+        "mExtPumpState": "Externí čerpadlo",
+        "mCascadeControlInput": "Kaskádové řízení (vstup)",
+        "mCascadeControlOutput": "Kaskádové řízení (výstup)",
+        "sConnected": "OpenTherm připojení",
+        "sFlame": "Plamen",
+        "sCoolingActive": "Chlazení",
+        "sCoolingSetpoint": "Nastavená teplota chlazení",
+        "sFaultActive": "Porucha",
+        "sFaultCode": "Kód poruchy",
+        "sDiagActive": "Diagnostika",
+        "sDiagCode": "Diagnostický kód",
+        "mHeatEnabled": "Topení povoleno",
+        "mHeatBlocking": "Topení blokováno",
+        "mHeatOverheat": "Topení, přehřátí",
+        "mHeatFreezing": "Topení, ochrana proti zamrznutí",
+        "sHeatActive": "Topení aktivní",
+        "mHeatSetpointTemp": "Topení, nastavená teplota",
+        "mHeatTargetTemp": "Topení, cílová teplota",
+        "mHeatCurrTemp": "Topení, aktuální teplota",
+        "mHeatRetTemp": "Topení, vratná teplota",
+        "mHeatIndoorTemp": "Topení, vnitřní teplota",
+        "mHeatOutdoorTemp": "Topení, venkovní teplota",
+        "mDhwEnabled": "TUV povoleno",
+        "mDhwOverheat": "TUV, přehřátí",
+        "sDhwActive": "TUV aktivní",
+        "mDhwTargetTemp": "TUV, cílová teplota",
+        "mDhwCurrTemp": "TUV, aktuální teplota",
+        "mDhwRetTemp": "TUV, vratná teplota"
+      },
+      "sensors": {
+        "values": {
+          "temp": "Teplota",
+          "humidity": "Vlhkost",
+          "battery": "Baterie",
+          "rssi": "RSSI"
+        }
+      }
+    },
+    "network": {
+      "title": "Síť - OpenTherm Gateway",
+      "name": "Nastavení sítě",
+      "type": {
+        "title": "Způsob připojení",
+        "wifi": "Wi-Fi",
+        "ethernet": "Ethernet"
+      },
+      "section": {
+        "static": "Statické nastavení",
+        "ethernet": "Ethernet",
+        "wifi": "Wi-Fi",
+        "availableNetworks": "Dostupné sítě",
+        "staSettings": "Připojení k Wi-Fi",
+        "apSettings": "Záložní přístupový bod (AP)"
+      },
+      "scan": {
+        "pos": "#",
+        "info": "Info",
+        "hiddenSsid": "Zadejte název skryté sítě",
+        "empty": "Žádné sítě nenalezeny",
+        "failed": "Nepodařilo se načíst seznam sítí.",
+        "unavailable": "Vyhledávání sítí je dostupné pouze v režimu Wi-Fi."
+      },
+
+      "ethernet": {
+        "unavailable": "Toto sestavení firmwaru nepodporuje Ethernet.",
+        "controller": "Řadič",
+        "w5500": "Nastavení W5500",
+        "lan8720": "Nastavení LAN8720",
+        "clk": "SPI CLK GPIO",
+        "mosi": "SPI MOSI GPIO",
+        "miso": "SPI MISO GPIO",
+        "cs": "SPI CS GPIO",
+        "irq": "IRQ GPIO",
+        "rst": "RST GPIO",
+        "phyAddr": "PHY adresa",
+        "clockMode": "RMII hodiny",
+        "mdc": "MDC GPIO",
+        "mdio": "MDIO GPIO",
+        "power": "Napájení/reset GPIO",
+        "optional": "Volitelné"
+      },
+      "wifi": {
+        "ssid": "SSID",
+        "password": "Heslo",
+        "channel": "Kanál",
+        "signal": "Signál",
+        "connected": "Připojeno"
+      },
+      "params": {
+        "hostname": "Hostname",
+        "dhcp": "Použít DHCP",
+        "mac": "MAC",
+        "ip": "IP",
+        "subnet": "Maska sítě",
+        "gateway": "Brána",
+        "dns": "DNS",
+        "connection": "Spojení",
+        "connectionType": {
+          "ethernet": "Ethernet",
+          "wifi": "WiFi",
+          "wifi-ap": "WiFi AP",
+          "none": "Žádné"
+        }
+      },
+      "sta": {
+        "channel": {
+          "note": "nastavte 0 pro automatický výběr"
+        }
+      }
+    },
+    "sensors": {
+      "title": "Nastavení senzorů - OpenTherm Gateway",
+      "name": "Nastavení senzorů",
+      "enabled": "Povoleno",
+      "sensorName": {
+        "title": "Název senzoru",
+        "note": "Může obsahovat pouze: a-z, A-Z, 0-9, _ a mezeru"
+      },
+      "purpose": "Účel",
+      "purposes": {
+        "outdoorTemp": "Venkovní teplota",
+        "indoorTemp": "Vnitřní teplota",
+        "heatTemp": "Topení, teplota",
+        "heatRetTemp": "Topení, vratná teplota",
+        "dhwTemp": "TUV, teplota",
+        "dhwRetTemp": "TUV, vratná teplota",
+        "dhwFlowRate": "TUV, průtok",
+        "exhaustTemp": "Teplota spalin",
+        "modLevel": "Úroveň modulace (v procentech)",
+        "number": "Číslo (orig.)",
+        "powerFactor": "Výkon (v procentech)",
+        "power": "Výkon (v kW)",
+        "fanSpeed": "Otáčky ventilátoru",
+        "co2": "CO2",
+        "pressure": "Tlak",
+        "humidity": "Vlhkost",
+        "temperature": "Teplota",
+        "notConfigured": "Nenakonfigurováno"
+      },
+      "type": "Typ/zdroj",
+      "types": {
+        "otOutdoorTemp": "OpenTherm, venkovní teplota",
+        "otHeatTemp": "OpenTherm, topení, teplota",
+        "otHeatRetTemp": "OpenTherm, topení, vratná teplota",
+        "otDhwTemp": "OpenTherm, TUV, teplota",
+        "otDhwTemp2": "OpenTherm, TUV, teplota 2",
+        "otDhwFlowRate": "OpenTherm, TUV, průtok",
+        "otCh2Temp": "OpenTherm, kanál 2, teplota",
+        "otExhaustTemp": "OpenTherm, teplota spalin",
+        "otHeatExchangerTemp": "OpenTherm, teplota výměníku",
+        "otPressure": "OpenTherm, tlak",
+        "otModLevel": "OpenTherm, úroveň modulace",
+        "otCurrentPower": "OpenTherm, aktuální výkon",
+        "otExhaustCo2": "OpenTherm, spaliny CO2",
+        "otExhaustFanSpeed": "OpenTherm, otáčky odtahového ventilátoru",
+        "otSupplyFanSpeed": "OpenTherm, otáčky přívodního ventilátoru",
+        "otSolarStorageTemp": "OpenTherm, teplota solárního zásobníku",
+        "otSolarCollectorTemp": "OpenTherm, teplota solárního kolektoru",
+        "otFanSpeedSetpoint": "OpenTherm, nastavené otáčky ventilátoru",
+        "otFanSpeedCurrent": "OpenTherm, aktuální otáčky ventilátoru",
+        "otBurnerStarts": "OpenTherm, počet startů hořáku",
+        "otDhwBurnerStarts": "OpenTherm, počet startů hořáku (TUV)",
+        "otHeatingPumpStarts": "OpenTherm, počet startů čerpadla (topení)",
+        "otDhwPumpStarts": "OpenTherm, počet startů čerpadla (TUV)",
+        "otBurnerHours": "OpenTherm, provozní hodiny hořáku",
+        "otDhwBurnerHours": "OpenTherm, provozní hodiny hořáku (TUV)",
+        "otHeatingPumpHours": "OpenTherm, provozní hodiny čerpadla (topení)",
+        "otDhwPumpHours": "OpenTherm, provozní hodiny čerpadla (TUV)",
+        "otCoolingHours": "OpenTherm, provozní hodiny chlazení",
+        "ntcTemp": "NTC senzor",
+        "dallasTemp": "DALLAS senzor",
+        "bluetooth": "BLE senzor",
+        "dht11": "DHT11 senzor",
+        "dht22": "DHT22 senzor",
+        "aht20": "AHT20 senzor",
+        "espnow": "ESPNOW senzor",
+        "heatSetpointTemp": "Topení, nastavená teplota",
+        "manual": "Ruční přes MQTT/API",
+        "notConfigured": "Nenakonfigurováno"
+      },
+      "gpio": "GPIO",
+      "address": {
+        "title": "Adresa senzoru",
+        "note": "Pro automatickou detekci DALLAS senzorů ponechte výchozí hodnotu, pro BLE zařízení je potřeba MAC adresa"
+      },
+      "correction": {
+        "desc": "Korekce hodnot",
+        "offset": "Kompenzace (offset)",
+        "factor": "Násobitel"
+      },
+      "filtering": {
+        "desc": "Filtrování hodnot",
+        "enabled": {
+          "title": "Povolit filtrování",
+          "note": "Může být užitečné, pokud je v grafech hodně ostrého šumu. Použitý filtr je \"klouzavý průměr\"."
+        },
+        "factor": {
+          "title": "Faktor filtrace",
+          "note": "Čím nižší hodnota, tím plynulejší a <u>delší</u> změna numerických hodnot."
+        }
+      }
+    },
+    "settings": {
+      "title": "Nastavení - OpenTherm Gateway",
+      "name": "Nastavení",
+      "section": {
+        "portal": "Nastavení portálu",
+        "system": "Nastavení systému",
+        "diag": "Diagnostika",
+        "heating": "Nastavení topení",
+        "dhw": "Nastavení TUV",
+        "emergency": "Nastavení nouzového režimu",
+        "equitherm": "Nastavení Equitherm",
+        "pid": "Nastavení PID",
+        "ot": "Nastavení OpenTherm",
+        "mqtt": "Nastavení MQTT",
+        "extPump": "Nastavení externího čerpadla",
+        "cascadeControl": "Nastavení kaskádového řízení",
+        "display": "Nastavení displeje"
+      },
+      "enable": "Povoleno",
+      "note": {
+        "restart": "Po změně těchto nastavení musí být zařízení restartováno, aby se změny projevily.",
+        "blankNotUse": "prázdné - nepoužívat",
+        "bleDevice": "BLE zařízení lze použít <u>pouze</u> s některými deskami ESP32 s podporou BLE!"
+      },
+      "temp": {
+        "min": "Minimální teplota",
+        "max": "Maximální teplota"
+      },
+      "avgType": {
+        "mean": "Průměrná teplota",
+        "min": "Minimální teplota",
+        "max": "Maximální teplota"
+      },
+      "maxModulation": "Maximální úroveň modulace",
+      "ohProtection": {
+        "title": "Ochrana proti přehřátí",
+        "desc": "<b>Poznámka:</b> Tato funkce může být užitečná, pokud vestavěná ochrana kotle proti přehřátí nefunguje nebo nefunguje správně a teplonosné médium se vaří. Pro deaktivaci nastavte 0 jako <b>vysokou</b> i <b>nízkou</b> teplotu.",
+        "highTemp": {
+          "title": "Práh vysoké teploty",
+          "note": "Práh, při kterém bude hořák nuceně vypnut"
+        },
+        "lowTemp": {
+          "title": "Práh nízké teploty",
+          "note": "Práh, při kterém může být hořák znovu zapnut"
+        }
+      },
+      "freezeProtection": {
+        "title": "Ochrana proti zamrznutí",
+        "desc": "Topení bude nuceně zapnuto, pokud teplota média nebo vnitřní teplota klesne pod <b>nízkou teplotu</b>.",
+        "highTemp": {
+          "title": "Práh vysoké teploty",
+          "note": "Práh, při kterém se systém vrátí do normálního režimu po aktivaci ochrany proti zamrznutí"
+        },
+        "lowTemp": {
+          "title": "Práh nízké teploty",
+          "note": "Práh, při kterém je topení nuceně zapnuto"
+        }
+      },
+      "portal": {
+        "login": "Přihlášení",
+        "password": "Heslo",
+        "auth": "Vyžadovat autentizaci",
+        "mdns": "Použít mDNS",
+        "apiToken": {
+          "title": "API token",
+          "note": "Pro přístup k API bez hesla. Můžete zadat 32znakový token ručně nebo vygenerovat nový tlačítkem <b>Obnovit</b>.<br />Token se odesílá v hlavičce <code>Authorization: Bearer &lt;token&gt;</code>.",
+          "refreshConfirm": "Aktuální token přestane fungovat. Pokračovat?"
+        }
+      },
+      "system": {
+        "unit": "Systém jednotek",
+        "metric": "Metrický <small>(Celsius, litry, bar)</small>",
+        "imperial": "Imperiální <small>(Fahrenheit, galony, psi)</small>",
+        "statusLedGpio": "GPIO stavové LED",
+        "logLevel": "Úroveň logování",
+        "serial": {
+          "enable": "Povolit sériový port",
+          "baud": "Přenosová rychlost sériového portu"
+        },
+        "webSerial": {
+          "enable": "Povolit WebSerial"
+        },
+        "ntp": {
+          "server": "NTP server",
+          "timezone": "Časové pásmo",
+          "timezonePresets": "Vybrat předvolbu..."
+        }
+      },
+      "heating": {
+        "hyst": {
+          "title": "Hystereze",
+          "desc": "Hystereze je užitečná pro udržování nastavené vnitřní teploty (při použití «Equitherm» a/nebo «PID»). Vynutí vypnutí topení, když <code>aktuální vnitřní > cílová + hodnota</code> a zapnutí topení, když <code>aktuální vnitřní < (cílová - hodnota)</code>.",
+          "value": "Hodnota <small>(ve stupních)</small>"
+        },
+        "turboFactor": "Koeficient turbo režimu",
+        "indoorTempAvgType": {
+          "title": "Typ průměrování vnitřní teploty",
+          "desc": "Může být užitečné při použití dvou nebo více senzorů vnitřní teploty (při použití «Equitherm» a/nebo «PID»)."
+        },
+        "outdoorTempAvgType": {
+          "title": "Typ průměrování venkovní teploty",
+          "desc": "Může být užitečné při použití dvou nebo více senzorů venkovní teploty (při použití «Equitherm»)."
+        }
+      },
+      "emergency": {
+        "desc": "Nouzový režim se aktivuje automaticky, když «PID» nebo «Equitherm» nedokáže vypočítat požadovanou teplotu média:<br />- pokud je povolen «Equitherm» a je odpojen venkovní teplotní senzor;<br />- pokud je povolen «PID» nebo OT volba <i>«Native heating control»</i> a je odpojen senzor vnitřní teploty.<br /><b>Poznámka:</b> Při chybě sítě nebo MQTT budou senzory typu <i>«Manual via MQTT/API»</i> ve stavu ODPOJENO.",
+        "target": {
+          "title": "Cílová teplota"
+        },
+        "thresholdTime": "Zpoždění změny stavu <small>(s)</small>",
+        "note": "<b>Důležité:</b> <u>Cílová vnitřní teplota</u>, pokud je povolena OT volba <i>«Native heating control»</i>.<br />Ve všech ostatních případech jde o <u>cílovou teplotu topného média</u>."
+      },
+      "equitherm": {
+        "slope": {
+          "title": "Sklon",
+          "note": "Kompenzace tepelných ztrát. Hlavní parametr ladění."
+        },
+        "exponent": {
+          "title": "Exponent",
+          "note": "Účinnost radiátorů. Typické hodnoty: <code>1.1</code> - podlahové vytápění, <code>1.2</code> - litinové radiátory, <code>1.3</code> - panelové radiátory, <code>1.4</code> - konvektory."
+        },
+        "shift": {
+          "title": "Posun",
+          "note": "Kompenzuje dodatečné tepelné ztráty (např. v potrubí) nebo externí zdroje tepla."
+        },
+        "targetDiffFactor": {
+          "title": "T faktor",
+          "note": "Nepoužívá se, pokud je aktivní PID. Přidává k nastavené hodnotě rozdíl mezi cílovou a aktuální vnitřní teplotou: <code>setpoint = setpoint + ((target - indoor) * T)</code>."
+        },
+        "chart": {
+          "targetTemp": "Cílová vnitřní teplota",
+          "setpointTemp": "Teplota topného média",
+          "outdoorTemp": "Venkovní teplota"
+        }
+      },
+      "pid": {
+        "p": "P faktor",
+        "i": "I faktor",
+        "d": "D faktor",
+        "dt": "DT <small>v sekundách</small>",
+        "limits": {
+          "title": "Limity",
+          "note": "<b>Důležité:</b> Při současném použití «Equitherm» a «PID» minimální a maximální teploty omezují vliv na výslednou teplotu z «Equitherm».<br />Pokud je tedy minimální teplota nastavena na -15 a maximální na 15, výsledná požadovaná teplota média bude v rozsahu od <code>equitherm_result - 15</code> do <code>equitherm_result + 15</code>."
+        },
+        "deadband": {
+          "title": "Mrtvé pásmo",
+          "note": "Mrtvé pásmo je rozsah okolo cílové teploty, ve kterém PID regulace pracuje méně agresivně. V tomto rozsahu může algoritmus snížit intenzitu nebo pozastavit úpravy, aby nedocházelo k přehnaným reakcím na malé výkyvy.<br /><br />Například při cílové teplotě 22°, dolním prahu 1.0 a horním prahu 0.5 pracuje mrtvé pásmo mezi 21° a 22.5°. Pokud je I koeficient 0.0005 a násobitel I je 0.05, pak se v mrtvém pásmu I koeficient změní na: <code>0.0005 * 0.05 = 0.000025</code>",
+          "p_multiplier": "Násobitel pro P faktor",
+          "i_multiplier": "Násobitel pro I faktor",
+          "d_multiplier": "Násobitel pro D faktor",
+          "thresholdHigh": "Horní práh",
+          "thresholdLow": "Dolní práh"
+        }
+      },
+      "ot": {
+        "disablingAction": {
+          "title": "Akce při vypnutí okruhu",
+          "desc": "Vybraná akce se použije při každém vypnutí okruhu, včetně přehřátí.<br />Některé kotle při vypnutí okruhu zastaví oběhové čerpadlo. V takovém případě můžete zkusit nastavit cílovou teplotu na <b>0</b>, aby správně fungoval doběh čerpadla.",
+          "heating": "Topný okruh",
+          "dhw": "Okruh TUV",
+          "ch2": "Okruh 2",
+          "off": "Pouze vypnout okruh",
+          "zeroSetpoint": "Nastavit cílovou teplotu na <b>0</b>",
+          "offAndZeroSetpoint": "Vypnout okruh a nastavit cílovou teplotu na <b>0</b>"
+        },
+        "advanced": "Pokročilá nastavení",
+        "inGpio": "Vstupní GPIO",
+        "outGpio": "Výstupní GPIO",
+        "ledGpio": "GPIO pro RX LED",
+        "memberId": "ID master zařízení",
+        "flags": "Příznaky master zařízení",
+        "minPower": {
+          "title": "Minimální výkon kotle <small>(kW)</small>",
+          "note": "Tato hodnota odpovídá 0-1% úrovni modulace kotle. Obvykle ji lze najít ve specifikaci kotle jako \"minimální užitečný tepelný výkon\"."
+        },
+        "maxPower": {
+          "title": "Maximální výkon kotle <small>(kW)</small>",
+          "note": "<b>0</b> - pokus o automatickou detekci. Obvykle ji lze najít ve specifikaci kotle jako \"maximální užitečný tepelný výkon\"."
+        },
+        "options": {
+          "title": "Možnosti (dodatečná nastavení)",
+          "desc": "Možnosti mohou změnit logiku kotle. Ne všechny volby jsou zdokumentovány v protokolu, takže stejná volba může mít na různých kotlích odlišné účinky.<br /><b>Poznámka:</b> Pokud vše funguje správně, není potřeba nic měnit.",
+          "dhwSupport": "Podpora TUV",
+          "coolingSupport": "Podpora chlazení",
+          "summerWinterMode": "Letní/zimní režim",
+          "heatingStateToSummerWinterMode": "Stav topení jako letní/zimní režim",
+          "ch2AlwaysEnabled": "CH2 vždy povoleno",
+          "heatingToCh2": "Duplikovat topení do CH2",
+          "dhwToCh2": "Duplikovat TUV do CH2",
+          "dhwBlocking": "Blokování TUV",
+          "dhwStateAsDhwBlocking": "Stav TUV jako blokování TUV",
+          "maxTempSyncWithTargetTemp": "Synchronizovat max. teplotu topení s cílovou teplotou",
+          "getMinMaxTemp": "Načítat min/max teplotu z kotle",
+          "ignoreDiagState": "Ignorovat diagnostický stav",
+          "autoFaultReset": "Automatický reset poruchy <small>(nedoporučeno!)</small>",
+          "autoDiagReset": "Automatický reset diagnostiky <small>(nedoporučeno!)</small>",
+          "setDateAndTime": "Nastavit datum a čas v kotli",
+          "immergasFix": "Oprava pro kotle Immergas",
+          "alwaysSendIndoorTemp": "Vždy posílat aktuální vnitřní teplotu do kotle"
+        },
+        "nativeOTC": {
+          "title": "Nativní OTC režim",
+          "note": "Funguje <u>POUZE</u>, pokud je kotel v OTC režimu: vyžaduje a přijímá cílovou vnitřní teplotu a sám reguluje teplotu topného média podle vestavěných topných křivek. Nekompatibilní s PID a Equitherm."
+        }
+      },
+      "mqtt": {
+        "haDiscovery": "HomeAssistant Discovery",
+        "haDiscoveryPrefix": "Prefix HomeAssistant Discovery",
+        "server": "Server",
+        "port": "Port",
+        "user": "Uživatel",
+        "password": "Heslo",
+        "prefix": {
+          "title": "Prefix zařízení",
+          "note": "Prefix MQTT témat, unikátní pro každé zařízení"
+        },
+        "interval": {
+          "title": "Interval publikování",
+          "note": "Interval pro vynucené publikování hodnot, i když se nezměnily (v sekundách)"
+        }
+      },
+      "extPump": {
+        "use": "Použít externí čerpadlo",
+        "gpio": "GPIO relé",
+        "invertState": "Invertovat stav GPIO",
+        "postCirculationTime": "Doba doběhu <small>(min)</small>",
+        "antiStuckInterval": "Interval ochrany proti zatuhnutí <small>(dny)</small>",
+        "antiStuckTime": "Doba ochrany proti zatuhnutí <small>(min)</small>"
+      },
+      "display": {
+        "brightness": {
+          "title": "Jas",
+          "note": "0 - 100 %"
+        },
+        "timeout": {
+          "title": "Časový limit displeje",
+          "note": "0 = vždy zapnuto"
+        },
+        "temp": {
+          "min": "Minimální teplota",
+          "max": "Maximální teplota"
+        },
+        "language": {
+          "title": "Jazyk displeje",
+          "en": "Angličtina",
+          "cn": "Čínština",
+          "it": "Italština",
+          "nl": "Nizozemština",
+          "ru": "Ruština",
+          "cz": "Čeština",
+          "sk": "Slovenština"
+        }
+      },
+      "cascadeControl": {
+        "input": {
+          "desc": "Lze použít pro zapnutí topení pouze tehdy, pokud je jiný kotel v poruše. Řídicí jednotka druhého kotle musí v případě poruchy změnit stav GPIO vstupu.",
+          "enable": "Povolit vstup",
+          "gpio": "GPIO",
+          "invertState": "Invertovat stav GPIO",
+          "thresholdTime": "Zpoždění změny stavu <small>(s)</small>"
+        },
+        "output": {
+          "desc": "Lze použít pro zapnutí jiného kotle <u>pomocí relé</u>.",
+          "enable": "Povolit výstup",
+          "gpio": "GPIO",
+          "invertState": "Invertovat stav GPIO",
+          "thresholdTime": "Zpoždění změny stavu <small>(s)</small>",
+          "events": {
+            "desc": "Události",
+            "onFault": "Pokud je aktivní poruchový stav",
+            "onLossConnection": "Pokud dojde ke ztrátě spojení přes OpenTherm",
+            "onEnabledHeating": "Pokud je topení povoleno"
+          }
+        }
+      }
+    },
+    "logs": {
+      "title": "Logy - OpenTherm Gateway",
+      "name": "Logy",
+      "desc": "Záznamy ze zařízení v reálném čase.",
+      "status": {
+        "connecting": "Připojování...",
+        "connected": "Připojeno",
+        "disconnected": "Odpojeno"
+      },
+      "autoscroll": "Automatické posouvání",
+      "limitHistory": "Uchovat nejvýše 1000 záznamů",
+      "historyNote": "Neomezená historie spotřebovává více paměti prohlížeče. Stažený soubor obsahuje všechny uchované záznamy, včetně těch skrytých filtrem.",
+      "filter": "Filtr",
+      "search": {
+        "title": "Hledat",
+        "previous": "Předchozí",
+        "next": "Další"
+      },
+      "level": {
+        "note": "Úroveň platí pro logování zařízení (Serial a WebSerial). Filtr níže mění pouze zobrazení.",
+        "loadError": "Nepodařilo se načíst úroveň logování. Opakujte požadavek.",
+        "saveError": "Nepodařilo se uložit úroveň logování. Zkontrolujte připojení a zkuste to znovu."
+      },
+      "clear": "Vymazat",
+      "download": "Stáhnout logy"
+    },
+    "upgrade": {
+      "title": "Aktualizace - OpenTherm Gateway",
+      "name": "Aktualizace",
+      "section": {
+        "backupAndRestore": {
+          "title": "Záloha a obnova",
+          "desc": "V této sekci můžete uložit a obnovit zálohu VŠECH nastavení."
+        },
+        "upgrade": {
+          "title": "Aktualizace",
+          "desc": "V této sekci můžete aktualizovat firmware a souborový systém zařízení.<br />Nejnovější verze lze stáhnout ze <a href=\"https://github.com\" target=\"_blank\">stránky Releases</a> repozitáře projektu."
+        }
+      },
+      "note": {
+        "disclaimer1": "Aktualizace souborového systému obnoví VŠECHNA nastavení kromě nastavení sítě do výchozího stavu! Před aktualizací vytvořte zálohu.",
+        "disclaimer2": "Po úspěšné aktualizaci se zařízení automaticky restartuje za 15 sekund."
+      },
+      "settingsFile": "Soubor nastavení",
+      "fw": "Firmware",
+      "fs": "Souborový systém"
+    }
+  }
+}

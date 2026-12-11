@@ -180,14 +180,14 @@ bool init_esp_now()
     wifi_mode_t t_mode = (wifi_mode_t)WiFi.getMode();
     ESP_LOGI(L_DISPLAY, "Esp-now: WiFi mode: %d", t_mode);
 
-    if (vars.network.connected)
+    if (isNetworkConnected())
     {
-        if (vars.network.connectionType == NetworkMgr::Uplink::Wifi)
+        if (getNetworkMode() == NetworkMode::STA)
         {
             thermostatChannel = WiFi.channel();
             ESP_LOGI(L_DISPLAY, "Esp-now: Wi-Fi channel (STA): %d", thermostatChannel);
         }
-        else if (vars.network.connectionType == NetworkMgr::Uplink::Ethernet)
+        else if (getNetworkMode() == NetworkMode::ETH)
         {
             esp_err_t chan_err = esp_wifi_set_channel(thermostatChannel, WIFI_SECOND_CHAN_NONE);
             if (chan_err != ESP_OK)
@@ -271,21 +271,21 @@ static bool collectEspnowValues()
     // ---- COMMON ----
     espnow_therm.common.language = settings.display.language;
     espnow_therm.common.netConnected = 0;
-    if (vars.network.connected)
+    if (isNetworkConnected())
     {
-        switch (network->getUplink())
+        switch (getNetworkMode())
         {
-            case NetworkMgr::Uplink::Wifi:
+            case NetworkMode::STA:
                 espnow_therm.common.netConnected = 1;
                 break;
 
-            case NetworkMgr::Uplink::Ethernet:
+            case NetworkMode::ETH:
                 espnow_therm.common.netConnected = 2;
                 break;
 
         }
     }
-    espnow_therm.common.mqttConnected = vars.mqtt.connected;
+    espnow_therm.common.mqttConnected = isMqttConnected();
     espnow_therm.common.openthermConnected = vars.slave.connected;
     espnow_therm.common.flame = vars.slave.flame;
     if (settings.system.unitSystem == UnitSystem::METRIC)
@@ -297,9 +297,9 @@ static bool collectEspnowValues()
         espnow_therm.common.unitSys = 1;
     }
 
-    if (vars.network.connected)
+    if (isNetworkConnected())
     {
-        IPAddress ip = network->getStaIp();
+        IPAddress ip = getNetworkIp();
         for (int i = 0; i < 4; i++) {
             espnow_therm.common.netIp[i] = ip[i];
         }
@@ -335,10 +335,7 @@ static bool collectEspnowValues()
         page.arcMinValue = settings.display.heating_minTemp10;
         page.arcMaxValue = settings.display.heating_maxTemp10;
 
-        float currentTemp =
-            vars.master.heating.indoorTempControl
-                ? vars.master.heating.indoorTemp
-                : vars.master.heating.currentTemp;
+        float currentTemp = vars.master.heating.currentTemp;
         page.currentValue = (int)(currentTemp * 10.0f);
 
         page.enabled = settings.heating.enabled;
@@ -461,6 +458,7 @@ static void storeEspnowValues()
 #else
 
 // Local Display
+static String netIpText;
 const char* net_ip_text = "";
 const char* temperatureUnit = "°C";
 
@@ -584,15 +582,15 @@ static void collectPageValues()
 
     g_last.current.language = settings.display.language;
     g_last.current.netConnected = 0;
-    if (vars.network.connected)
+    if (isNetworkConnected())
     {
-        switch (network->getUplink())
+        switch (getNetworkMode())
         {
-            case NetworkMgr::Uplink::Wifi:
+            case NetworkMode::STA:
                 g_last.current.netConnected = 1;
                 break;
 
-            case NetworkMgr::Uplink::Ethernet:
+            case NetworkMode::ETH:
                 g_last.current.netConnected = 2;
                 break;
 
@@ -600,14 +598,15 @@ static void collectPageValues()
     }
     if (g_last.current.netConnected)
     {
-        net_ip_text = network->getStaIp().toString().c_str();
+        netIpText = getNetworkIp().toString();
+        net_ip_text = netIpText.c_str();
     }
     else
     {
         net_ip_text = "";
     }
 
-    g_last.current.mqttConnected = vars.mqtt.connected;
+    g_last.current.mqttConnected = isMqttConnected();
     g_last.current.openthermConnected = vars.slave.connected;
     g_last.current.flame = vars.slave.flame;
 
@@ -630,10 +629,7 @@ static void collectPageValues()
         page.arcMinValue = settings.display.heating_minTemp10;
         page.arcMaxValue = settings.display.heating_maxTemp10;
 
-        float currentTemp =
-            vars.master.heating.indoorTempControl
-                ? vars.master.heating.indoorTemp
-                : vars.master.heating.currentTemp;
+        float currentTemp = vars.master.heating.currentTemp;
         page.currentValue = (int)(currentTemp * 10.0f);
 
         page.enabled = settings.heating.enabled;
@@ -708,7 +704,7 @@ private:
     {
         settings.display.enabled = true;
         normalizeDisplaySettings();
-        thermostatChannel = networkSettings.ap.channel;
+        thermostatChannel = networkSettings.wifi.ap.channel;
         if (thermostatChannel == 0 || thermostatChannel > 13)
         {
             thermostatChannel = 6;
@@ -755,7 +751,7 @@ private:
                 display.last_save = current_time;
                 if (display.to_save)
                 {
-                    fsSettings.update();
+                    requestSaveSettings();
                     display.to_save = false;
                 }
             }

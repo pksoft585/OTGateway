@@ -18,7 +18,7 @@ enum class DisplayInitResult : uint8_t
     TIMER_FAIL
 };
 
-const char *displayInitResultToString(DisplayInitResult r)
+inline const char *displayInitResultToString(DisplayInitResult r)
 {
     switch (r)
     {

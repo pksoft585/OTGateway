@@ -858,7 +858,7 @@ typedef struct {
     bool found;
 } SensorAHTX;
 
-  SensorAHTX SensorAHT20 = {
+inline SensorAHTX SensorAHT20 = {
     .temperature = 0.0f,
     .humidity = 0.0f,
     .period = 10000,
@@ -880,7 +880,7 @@ typedef struct {
     uint32_t timestamp;
 } SensorEspNowX;
 
-  SensorEspNowX SensorESPNOW = {
+inline SensorEspNowX SensorESPNOW = {
     .temperature = 0.0f,
     .humidity = 0.0f,
     .read = false,

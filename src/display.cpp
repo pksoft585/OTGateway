@@ -1,5 +1,7 @@
 #include "display.h"
 
+#if defined(DISPLAY_ENABLED)
+
 #include "app.h"
 #include "display/dt_local.h"
 #include "display/dt_pages.h"
@@ -18,8 +20,15 @@
 #include <esp_now.h>
 #include <WiFi.h>
 #include <esp_wifi.h>
+#include "display/dt_init.h"
 #include "display/dt_espnow.h"
 #include "display/espnow_data.h"
+
+DisplayInitResult display_init()
+{
+    return DisplayInitResult::OK;
+}
+
 #endif
 
 struct
@@ -900,5 +909,7 @@ void displayLoop()
     updateUI();
     lv_timer_handler();
 }
+
+#endif
 
 #endif

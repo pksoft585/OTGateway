@@ -49,7 +49,9 @@ JsonVariant toJson(const PidSettings& src, JsonVariant dst);
 JsonVariant toJson(const EquithermSettings& src, JsonVariant dst);
 JsonVariant toJson(const ExternalPumpSettings& src, JsonVariant dst);
 JsonVariant toJson(const CascadeControlSettings& src, JsonVariant dst);
+#if defined(DISPLAY_ENABLED)
 JsonVariant toJson(const DisplaySettings& src, JsonVariant dst);
+#endif
 SettingResult fromJson(JsonVariantConst src, NetworkSettings& dst);
 SettingResult fromJson(JsonVariantConst src, SystemSettings& dst);
 SettingResult fromJson(JsonVariantConst src, PortalSettings& dst);
@@ -62,7 +64,9 @@ SettingResult fromJson(JsonVariantConst src, PidSettings& dst);
 SettingResult fromJson(JsonVariantConst src, EquithermSettings& dst);
 SettingResult fromJson(JsonVariantConst src, ExternalPumpSettings& dst);
 SettingResult fromJson(JsonVariantConst src, CascadeControlSettings& dst);
+#if defined(DISPLAY_ENABLED)
 SettingResult fromJson(JsonVariantConst src, DisplaySettings& dst);
+#endif
 SettingResult applySetting(Settings& dst, std::string_view path, bool value);
 SettingResult applySetting(Settings& dst, std::string_view path, float value);
 bool normalizeSettings(Settings& dst);

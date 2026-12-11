@@ -12,7 +12,7 @@
 
 #if defined(DISPLAY_TYPE_DIYLESS3)
 #include "display/dt_diyless3.h"
-#endif    
+#endif
 
 struct NetworkSettings {
   char hostname[25] = DEFAULT_HOSTNAME;
@@ -239,9 +239,9 @@ struct CascadeControlSettings {
 #if defined(DISPLAY_ENABLED)
 struct DisplaySettings {
       bool enabled = false;
-      uint32_t timeout_ms = 30000; 
-      uint32_t save_time_ms= 3000; 
-      uint32_t collect_time_ms= 1000; 
+      uint32_t timeout_ms = 30000;
+      uint32_t save_time_ms= 3000;
+      uint32_t collect_time_ms= 1000;
       uint32_t splash_time_ms= 3000;
       uint8_t brightness = 85;
       Language language = Language::EN;

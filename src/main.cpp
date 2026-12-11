@@ -84,7 +84,7 @@ extern "C" void app_main() {
       ESP_LOGI(L_MAIN, "Display initialization failed, reason = %u", displayInitResultToString(display_init_result));
     }
   #endif
-  
+
   // App runs control and MQTT tasks
   if (!appTaskManager.asyncStart(4608, 4, tskNO_AFFINITY, 100, false)) {
     esp_system_abort("Failed to start App task manager");

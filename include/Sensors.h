@@ -358,7 +358,7 @@ public:
         case Type::BLUETOOTH:
         case Type::DHT11:
         case Type::DHT22:
-        
+
 #if defined(DISPLAY_TEMP_AHT20)
         case Type::AHT20:
 #endif

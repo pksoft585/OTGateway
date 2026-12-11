@@ -9,7 +9,7 @@ void addPeer(const uint8_t *mac, uint8_t channel)
 {
     if (esp_now_is_peer_exist(mac)) return;
 
-    esp_now_peer_info_t peerInfo = {}; 
+    esp_now_peer_info_t peerInfo = {};
     memcpy(peerInfo.peer_addr, mac, 6);
     peerInfo.channel = channel;
     peerInfo.ifidx = WIFI_IF_STA;
@@ -39,18 +39,18 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
                 memcpy(thermostatMac, espnow_pairing.macAddr, 6);
                 thermostatChannel = espnow_pairing.channel;
 
-                Serial.printf("Esp-now: Thermostat MAC: %02X:%02X:%02X:%02X:%02X:%02X\n", 
-                            thermostatMac[0], thermostatMac[1], thermostatMac[2], 
+                Serial.printf("Esp-now: Thermostat MAC: %02X:%02X:%02X:%02X:%02X:%02X\n",
+                            thermostatMac[0], thermostatMac[1], thermostatMac[2],
                             thermostatMac[3], thermostatMac[4], thermostatMac[5]);
                 Serial.printf("Esp-now: Thermostat channel: %d\n", thermostatChannel);
 
                 esp_now_del_peer(broadcastMac);
                 addPeer(thermostatMac, thermostatChannel);
-                
+
                 espnow.paired = true;
                 espnow.firstPairing = true;
                 espnow.last_data = current_time;
-                espnow.lastPairAttempt = current_time; 
+                espnow.lastPairAttempt = current_time;
                 Serial.println("Esp-now: Thermostat paired");
             }
             break;
@@ -82,12 +82,12 @@ bool init_esp_now()
 {
     WiFi.mode(WIFI_STA);
 
-    esp_wifi_set_country_code("EU", true); 
+    esp_wifi_set_country_code("EU", true);
 /*
     wifi_country_t country = {.cc = "EU", .schan = 1, .nchan = 13, .max_tx_power = 20, .policy = WIFI_COUNTRY_POLICY_AUTO};
     esp_wifi_set_country(&country);
-*/    
-    
+*/
+
     while (!WiFi.STA.started())
     {
         Serial.println("Esp-now: Waiting for Wi-Fi start...");
@@ -100,10 +100,10 @@ bool init_esp_now()
 
     WiFi.macAddress(displayMac);
 
-    Serial.printf("Esp-now: Display MAC: %02X:%02X:%02X:%02X:%02X:%02X\n", 
-                displayMac[0], displayMac[1], displayMac[2], 
+    Serial.printf("Esp-now: Display MAC: %02X:%02X:%02X:%02X:%02X:%02X\n",
+                displayMac[0], displayMac[1], displayMac[2],
                 displayMac[3], displayMac[4], displayMac[5]);
-    
+
     if (esp_now_init() != ESP_OK)
     {
         Serial.println("Esp-now: Initialization failed!");
@@ -132,7 +132,7 @@ protected:
         return "EspnowTask";
     }
 
-    BaseType_t getTaskCore() override 
+    BaseType_t getTaskCore() override
     {
         return 1;
     }
@@ -160,7 +160,7 @@ private:
             if (espnow.lastPairAttempt == 0)
             {
                 espnow.lastPairAttempt = current_time;
-                vTaskDelay(pdMS_TO_TICKS(500)); 
+                vTaskDelay(pdMS_TO_TICKS(500));
                 return;
             }
 
@@ -174,7 +174,7 @@ private:
                 WiFi.setChannel(current_scan_channel, WIFI_SECOND_CHAN_NONE);
                 Serial.printf("Esp-now: Wi-Fi set to channel: %d\n", current_scan_channel);
 
-                vTaskDelay(pdMS_TO_TICKS(100)); 
+                vTaskDelay(pdMS_TO_TICKS(100));
 
                 esp_now_del_peer(broadcastMac);
                 addPeer(broadcastMac, current_scan_channel);
@@ -196,7 +196,7 @@ private:
                 {
                     Serial.printf("Esp-now: Pairing data sending error: %d!\n", result);
                 }
-            }    
+            }
         }
         else
         {
@@ -242,10 +242,10 @@ private:
                             Serial.printf("Esp-now: Temperature data sending error: %d!\n", result);
                         }
                         break;
-                }   
+                }
 
                 espnow.to_sent = 0;
             }
         }
-    }    
+    }
 };

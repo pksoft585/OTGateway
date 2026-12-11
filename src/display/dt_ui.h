@@ -74,11 +74,11 @@ static inline void setVisible(lv_obj_t* obj, bool visible)
     if (visible)
     {
         lv_obj_set_hidden(obj, false);
-    }    
+    }
     else
     {
         lv_obj_set_hidden(obj, true);
-    }    
+    }
 }
 
 // Forward declarations
@@ -94,7 +94,7 @@ static void arc_released_cb(lv_event_t *e);
 static void btn_main1_cb(lv_event_t *e);
 static void btn_main2_cb(lv_event_t *e);
 
-// UI creation 
+// UI creation
 void initStyles()
 {
     // ---- BUTTON OFF ----
@@ -210,16 +210,16 @@ void createUI()
     lv_label_set_text(ui.info, "");
     lv_obj_set_style_text_font(ui.info, &lv_font_montserrat_20, 0);
     lv_obj_set_style_text_color(ui.info, gray_color, 0);
-    lv_obj_align(ui.info, LV_ALIGN_BOTTOM_LEFT, 80, -20); 
+    lv_obj_align(ui.info, LV_ALIGN_BOTTOM_LEFT, 80, -20);
 
-    // ---- BUTTON MAIN1 ---- 
+    // ---- BUTTON MAIN1 ----
     ui.btn_main1 = lv_button_create(ui.root);
     lv_obj_set_size(ui.btn_main1, 100, 50);
     lv_obj_align(ui.btn_main1, LV_ALIGN_BOTTOM_RIGHT, -120, -5);
     lv_obj_set_checkable(ui.btn_main1, true);
 
     lv_obj_add_style(ui.btn_main1, &style_btn_off, LV_PART_MAIN);
-    lv_obj_add_style(ui.btn_main1, &style_btn_on, LV_STATE_CHECKED);    
+    lv_obj_add_style(ui.btn_main1, &style_btn_on, LV_STATE_CHECKED);
 
     ui.btn_main1_label = lv_label_create(ui.btn_main1);
     lv_obj_set_style_text_font(ui.btn_main1_label, &lv_font_montserrat_20_ext, 0);
@@ -283,7 +283,7 @@ void createUI()
     lv_obj_add_event_cb(ui.arc, arc_value_changed_cb, LV_EVENT_VALUE_CHANGED, nullptr);
     lv_obj_add_event_cb(ui.arc, arc_released_cb, LV_EVENT_RELEASED, nullptr);
 
-    // ---- BUTTON MAIN1 ---- 
+    // ---- BUTTON MAIN1 ----
     lv_obj_add_event_cb(ui.btn_main1, btn_main1_cb, LV_EVENT_CLICKED, nullptr);
 
     // ---- BUTTON MAIN2 ----
@@ -539,12 +539,12 @@ void renderPage(DisplayPage page)
             {
                 lv_obj_add_state(ui.btn_main1, LV_STATE_CHECKED);
                 lv_label_set_text(ui.btn_main1_label, tr(g_last.common.language, layout.btnMain1Text));
-            }    
+            }
             else
             {
                 lv_obj_clear_state(ui.btn_main1, LV_STATE_CHECKED);
                 lv_label_set_text(ui.btn_main1_label, tr(g_last.common.language, layout.btnMain1Text));
-            }    
+            }
         }
     }
 

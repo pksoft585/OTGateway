@@ -46,13 +46,13 @@ void addPeer(const uint8_t *mac, uint8_t channel)
 {
     if (esp_now_is_peer_exist(mac)) return;
 
-    esp_now_peer_info_t peerInfo = {}; 
+    esp_now_peer_info_t peerInfo = {};
     memcpy(peerInfo.peer_addr, mac, 6);
     peerInfo.channel = channel;
     peerInfo.encrypt = false;
 
     wifi_mode_t mode = WiFi.getMode();
-    
+
     if (mac[0] == 0xFF)
     {
         peerInfo.ifidx = WIFI_IF_AP;
@@ -91,10 +91,10 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
 
 /*
     ESP_LOGI(L_DISPLAY, "Esp-now: Raw data - length: %d, type: %d"), len, type);
-*/    
-    switch (type) 
+*/
+    switch (type)
     {
-        case DATA_DISP: 
+        case DATA_DISP:
             if (len == sizeof(displayValues))
             {
                 memcpy(&espnow_disp, incomingData, sizeof(displayValues));
@@ -103,8 +103,8 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
                 espnow.received = 1;
             }
             break;
-    
-        case DATA_TEMP: 
+
+        case DATA_TEMP:
             if (len == sizeof(tempValues))
             {
                 memcpy(&espnow_temp, incomingData, sizeof(tempValues));
@@ -114,7 +114,7 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
                 espnow.received = 2;
             }
             break;
-    
+
         case PAIR_REQUEST:
             if (len == sizeof(pairingData))
             {
@@ -126,11 +126,11 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
                     memcpy(displayMac, recv_info->src_addr, 6);
                     displayChannel = espnow_pairing.channel;
 
-                    ESP_LOGI(L_DISPLAY, "Esp-now: Display MAC: %02X:%02X:%02X:%02X:%02X:%02X", 
-                                displayMac[0], displayMac[1], displayMac[2], 
+                    ESP_LOGI(L_DISPLAY, "Esp-now: Display MAC: %02X:%02X:%02X:%02X:%02X:%02X",
+                                displayMac[0], displayMac[1], displayMac[2],
                                 displayMac[3], displayMac[4], displayMac[5]);
                     ESP_LOGI(L_DISPLAY, "Esp-now: Display channel: %d", displayChannel);
-                    
+
                     WiFi.setChannel(displayChannel, WIFI_SECOND_CHAN_NONE);
                     esp_now_del_peer(displayMac);
 
@@ -156,10 +156,10 @@ void OnDataRecv(const esp_now_recv_info_t *recv_info, const uint8_t *incomingDat
                     else
                     {
                         ESP_LOGW(L_DISPLAY, "Esp-now: Pairing response sending error: %d!", result);
-                    }     
+                    }
                 }
-            }  
-            break; 
+            }
+            break;
     }
 }
 
@@ -167,10 +167,10 @@ bool init_esp_now()
 {
     WiFi.macAddress(thermostatMac);
 
-    ESP_LOGI(L_DISPLAY, "Esp-now: Thermostat MAC: %02X:%02X:%02X:%02X:%02X:%02X", 
-                thermostatMac[0], thermostatMac[1], thermostatMac[2], 
+    ESP_LOGI(L_DISPLAY, "Esp-now: Thermostat MAC: %02X:%02X:%02X:%02X:%02X:%02X",
+                thermostatMac[0], thermostatMac[1], thermostatMac[2],
                 thermostatMac[3], thermostatMac[4], thermostatMac[5]);
-                                
+
     if (esp_now_init() != ESP_OK)
     {
         ESP_LOGW(L_DISPLAY, "Esp-now: Initialization failed!");
@@ -201,12 +201,12 @@ bool init_esp_now()
     }
     else
     {
-        if (t_mode == WIFI_MODE_AP || t_mode == WIFI_MODE_APSTA) 
+        if (t_mode == WIFI_MODE_AP || t_mode == WIFI_MODE_APSTA)
         {
             thermostatChannel = WiFi.channel();
             ESP_LOGI(L_DISPLAY, "Esp-now: Wi-Fi channel (AP): %d", thermostatChannel);
-        } 
-        else 
+        }
+        else
         {
             esp_err_t chan_err = esp_wifi_set_channel(thermostatChannel, WIFI_SECOND_CHAN_NONE);
             if (chan_err != ESP_OK)
@@ -256,7 +256,7 @@ namespace NetworkUtils {
 
     void espnow_reinit_hook(uint8_t channel)
     {
-        thermostatChannel = channel; 
+        thermostatChannel = channel;
         init_esp_now();
     }
 }
@@ -308,13 +308,13 @@ static bool collectEspnowValues()
         {
             init_esp_now();
         }
-    }    
+    }
     else
     {
         for (int i = 0; i < 4; i++) {
             espnow_therm.common.netIp[i] = 0;
         }
-    }    
+    }
 
     time_t now = time(nullptr);
     if (now > 100000)
@@ -380,11 +380,11 @@ static bool collectEspnowValues()
     {
         timeout_reached = true;
     }
-    
+
     if (memcmp(&espnow_therm, &last_espnow_therm, sizeof(thermostatValues)) != 0 || timeout_reached)
     {
         memcpy(&last_espnow_therm, &espnow_therm, sizeof(thermostatValues));
-        last_forced_send_time = millis(); 
+        last_forced_send_time = millis();
         return true;
     }
 
@@ -409,7 +409,7 @@ static void storeEspnowValues()
 
             display.to_save = true;
             break;
-        }    
+        }
         case 2: {
             SensorESPNOW.temperature = espnow_temp.localTemperature / 10.0f;
             SensorESPNOW.humidity = espnow_temp.localHumidity;
@@ -451,7 +451,7 @@ static void storeEspnowValues()
             }
 
             break;
-        }    
+        }
         default: {
             return;
         }
@@ -525,10 +525,10 @@ static void display_language_cb(lv_event_t *e)
 static void display_timeout_cb(lv_event_t *e)
 {
     lv_event_code_t code = lv_event_get_code(e);
-    
+
     if(code == LV_EVENT_VALUE_CHANGED)
     {
-        if(lv_event_get_indev(e) == NULL) return; 
+        if(lv_event_get_indev(e) == NULL) return;
 
         settings.display.timeout_ms = lv_slider_get_value((lv_obj_t *)lv_event_get_target(e)) * 1000;
         display.to_save = true;
@@ -601,11 +601,11 @@ static void collectPageValues()
     if (g_last.current.netConnected)
     {
         net_ip_text = network->getStaIp().toString().c_str();
-    }    
+    }
     else
     {
         net_ip_text = "";
-    }    
+    }
 
     g_last.current.mqttConnected = vars.mqtt.connected;
     g_last.current.openthermConnected = vars.slave.connected;
@@ -708,10 +708,10 @@ private:
     {
         settings.display.enabled = true;
         normalizeDisplaySettings();
-        thermostatChannel = networkSettings.ap.channel; 
+        thermostatChannel = networkSettings.ap.channel;
         if (thermostatChannel == 0 || thermostatChannel > 13)
         {
-            thermostatChannel = 6; 
+            thermostatChannel = 6;
         }
     }
 
@@ -764,14 +764,14 @@ private:
             {
                 espnow.to_sent = false;
                 esp_err_t result = esp_now_send(displayMac, (uint8_t *)&espnow_therm, sizeof(thermostatValues));
-                
+
                 if (result != ESP_OK)
                 {
                     ESP_LOGW(L_DISPLAY, "Esp-now: Data sending error: %d!", result);
                 }
             }
         }
-    }    
+    }
 
 #else
 
@@ -787,7 +787,7 @@ private:
 #endif
 
 #if defined(DISPLAY_SPLASH_SCREEN)
-        vTaskDelay(pdMS_TO_TICKS(settings.display.splash_time_ms)); 
+        vTaskDelay(pdMS_TO_TICKS(settings.display.splash_time_ms));
 #endif
 
         collectPageValues();
@@ -798,7 +798,7 @@ private:
         lv_refr_now(NULL);
         display.last_touch = millis();
         touch.blocked = false;
-        touch.wait_release = true;        
+        touch.wait_release = true;
         displayOn();
     }
 
@@ -842,7 +842,7 @@ private:
 
         if (touch.pressed && !touch.last_state)
         {
-            if (!display.on) 
+            if (!display.on)
             {
                 setActivePriority();
                 if (currentPage == DisplayPage::DISP)
@@ -851,12 +851,12 @@ private:
                     renderPage(currentPage);
                 }
                 display.last_touch = current_time;
-                touch.wait_release = true; 
+                touch.wait_release = true;
                 updateUI();
                 lv_timer_handler();
                 displayOn();
                 touch.last_state = touch.pressed;
-                return;                
+                return;
             }
             display.last_touch = current_time;
         }

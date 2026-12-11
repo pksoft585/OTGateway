@@ -8,7 +8,7 @@
 #if defined(DISPLAY_TYPE_DIYLESS3)
 #include "dt_diyless3.h"
 // LVGL buffer
-#define LV_BUF_ROWS 40 
+#define LV_BUF_ROWS 40
 #endif
 
 #if defined(DISPLAY_TYPE_GUITION)
@@ -115,7 +115,7 @@ void offBacklight()
 void setDisplayGrayscale(bool enable)
 {
     displayGrayscaleMode = enable;
-    lv_obj_invalidate(lv_screen_active()); 
+    lv_obj_invalidate(lv_screen_active());
 }
 
 // Display initialization
@@ -164,7 +164,7 @@ DisplayInitResult display_init()
         }
     }
 
-    if (touch_addr == 0x14) 
+    if (touch_addr == 0x14)
     {
         touch.dev->begin(0x14);
         touch.dev->setRotation(TOUCH_ROTATION);
@@ -209,7 +209,7 @@ DisplayInitResult display_init()
     if (!lv_buf2)
     {
         heap_caps_free(lv_buf1);
-        return DisplayInitResult::LV_BUF_FAIL; 
+        return DisplayInitResult::LV_BUF_FAIL;
     }
     lv_display = lv_display_create(DISP_WIDTH, DISP_HEIGHT);
     if (!lv_display)
@@ -221,7 +221,7 @@ DisplayInitResult display_init()
 
     lv_display_set_flush_cb(lv_display, my_disp_flush);
     lv_display_set_buffers(lv_display, lv_buf1, lv_buf2, buf_size, LV_DISPLAY_RENDER_MODE_PARTIAL);
-#else    
+#else
     lv_buf1 = (lv_color_t *)heap_caps_malloc(buf_size, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
     if (!lv_buf1) return DisplayInitResult::LV_BUF_FAIL;
 
@@ -296,7 +296,7 @@ void my_disp_flush(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map)
             uint8_t gray_r = (r * 255) / 31;
             uint8_t gray_g = (g * 255) / 63;
             uint8_t gray_b = (b * 255) / 31;
-            
+
             uint8_t gray = (uint8_t)((gray_r * 77 + gray_g * 150 + gray_b * 29) >> 8);
 
             uint16_t gray_r_5 = (gray * 31) / 255;

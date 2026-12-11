@@ -21,8 +21,8 @@ struct
     uint32_t last_touch = 0;
     uint32_t last_save = 0;
     uint32_t last_collect = 0;
-    uint32_t timeout_ms = 30000; 
-    uint32_t save_time_ms= 3000; 
+    uint32_t timeout_ms = 30000;
+    uint32_t save_time_ms= 3000;
     uint32_t splash_time_ms= 3000;
 } display;
 
@@ -118,10 +118,10 @@ static void display_language_cb(lv_event_t *e)
 static void display_timeout_cb(lv_event_t *e)
 {
     lv_event_code_t code = lv_event_get_code(e);
-    
+
     if(code == LV_EVENT_VALUE_CHANGED)
     {
-        if(lv_event_get_indev(e) == NULL) return; 
+        if(lv_event_get_indev(e) == NULL) return;
 
         g_pages[pageIndex(DisplayPage::DISP)].currentValue = lv_slider_get_value((lv_obj_t *)lv_event_get_target(e));
         display.timeout_ms = g_pages[pageIndex(DisplayPage::DISP)].currentValue * 1000;
@@ -188,16 +188,16 @@ static void collectPageValues()
 
     if (g_last.current.netConnected)
     {
-        ipText = String(espnow_settings.netIp[0]) + "." + 
-                 String(espnow_settings.netIp[1]) + "." + 
-                 String(espnow_settings.netIp[2]) + "." + 
+        ipText = String(espnow_settings.netIp[0]) + "." +
+                 String(espnow_settings.netIp[1]) + "." +
+                 String(espnow_settings.netIp[2]) + "." +
                  String(espnow_settings.netIp[3]);
         net_ip_text = ipText.c_str();
-    }    
+    }
     else
     {
         net_ip_text = "";
-    }    
+    }
 
     g_last.current.mqttConnected = espnow_therm.common.mqttConnected;
     g_last.current.openthermConnected = espnow_therm.common.openthermConnected;
@@ -216,7 +216,7 @@ static void collectPageValues()
         page.enabled = espnow_therm.pages[pageIndex(DisplayPage::HEATING)].enabled;
         page.turbo = espnow_therm.pages[pageIndex(DisplayPage::HEATING)].turbo;
         page.active = espnow_therm.pages[pageIndex(DisplayPage::HEATING)].active;
-/*    
+/*
         Serial.printf("  >>> HEATING Raw - arcVal: %d, min: %d, max: %d, curVal: %d, en: %d, turbo: %d, act: %d\n",
             page.arcValue,
             page.arcMinValue,
@@ -226,7 +226,7 @@ static void collectPageValues()
             page.turbo ? 1 : 0,
             page.active ? 1 : 0
         );
-*/    
+*/
     }
 
     // ---- DHW ----
@@ -239,7 +239,7 @@ static void collectPageValues()
         page.currentValue = espnow_therm.pages[pageIndex(DisplayPage::DHW)].currentValue;
         page.enabled = espnow_therm.pages[pageIndex(DisplayPage::DHW)].enabled;
         page.active = espnow_therm.pages[pageIndex(DisplayPage::DHW)].active;
-/*    
+/*
         Serial.printf("  >>> DHW Raw - arcVal: %d, min: %d, max: %d, curVal: %d, en: %d, act: %d\n",
             page.arcValue,
             page.arcMinValue,
@@ -248,7 +248,7 @@ static void collectPageValues()
             page.enabled ? 1 : 0,
             page.active ? 1 : 0
         );
-*/    
+*/
     }
 
     // ---- DISPLAY ----
@@ -262,14 +262,14 @@ static void collectPageValues()
         page.enabled = true;
         page.active = true;
         display.timeout_ms = page.currentValue * 1000;
-/*    
+/*
         Serial.printf("  >>> DISP Raw - arcVal: %d, min: %d, max: %d, curVal: %d\n",
             page.arcValue,
             page.arcMinValue,
             page.arcMaxValue,
             page.currentValue
         );
-*/    
+*/
     }
 }
 
@@ -285,7 +285,7 @@ static void collectDisplayValues()
         espnow_disp.dispTimeout = g_pages[pageIndex(DisplayPage::DISP)].currentValue * 1000;
         espnow_disp.data = DATA_NOT_VALID;
 
-/*    
+/*
     Serial.printf("  >>> Display data - HeatTgt: %d, HeatEn: %d, HeatTu: %d, DhwTgt: %d, DhwEn: %d, BackTgt: %d, DisTim: %d, Lng: %d, data: %d\n",
         espnow_disp.heatingTarget,
         espnow_disp.heatingEnabled ? 1 : 0,
@@ -297,7 +297,7 @@ static void collectDisplayValues()
         espnow_disp.language,
         espnow_disp.data
     );
-*/    
+*/
 }
 
 // Display Task definition
@@ -324,7 +324,7 @@ protected:
         return "DisplayTask";
     }
 
-    BaseType_t getTaskCore() override 
+    BaseType_t getTaskCore() override
     {
         return 0;
     }
@@ -346,7 +346,7 @@ private:
 #endif
 
 #if defined(DISPLAY_SPLASH_SCREEN)
-        vTaskDelay(pdMS_TO_TICKS(display.splash_time_ms)); 
+        vTaskDelay(pdMS_TO_TICKS(display.splash_time_ms));
 #endif
 
         displayGrayscaleMode = !espnow.paired;
@@ -367,7 +367,7 @@ private:
         lv_refr_now(NULL);
         display.last_touch = millis();
         touch.blocked = false;
-        touch.wait_release = true;        
+        touch.wait_release = true;
         setBacklight(BACKLIGHT_DEFAULT);
         display.on = true;
     }
@@ -375,7 +375,7 @@ private:
     void loop() override
     {
         uint32_t current_time = millis();
- 
+
 #if defined(TOUCH_TYPE_GT911)
         touch.dev->read();
         touch.pressed = touch.dev->isTouched;
@@ -407,7 +407,7 @@ private:
 
         if (touch.pressed && !touch.last_state)
         {
-            if (!display.on) 
+            if (!display.on)
             {
                 setActivePriority();
                 if (currentPage == DisplayPage::DISP)
@@ -416,12 +416,12 @@ private:
                     renderPage(currentPage);
                 }
                 display.last_touch = current_time;
-                touch.wait_release = true; 
+                touch.wait_release = true;
                 updateUI();
                 lv_timer_handler();
                 displayOn();
                 touch.last_state = touch.pressed;
-                return;                
+                return;
             }
             display.last_touch = current_time;
         }
@@ -453,15 +453,15 @@ private:
 
         if (displayGrayscaleMode != !espnow.paired)
         {
-            displayGrayscaleMode = !espnow.paired; 
+            displayGrayscaleMode = !espnow.paired;
             setDisplayGrayscale(displayGrayscaleMode);
-            if (!display.on) 
+            if (!display.on)
             {
                 setActivePriority();
                 display.last_touch = current_time;
-                touch.wait_release = true; 
+                touch.wait_release = true;
                 displayOn();
-                return;                
+                return;
             }
         }
 

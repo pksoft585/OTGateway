@@ -3135,7 +3135,7 @@ SettingResult fromJson(JsonVariantConst src, DisplaySettings& dst) {
       dst.brightness = value;
       result.changed = true;
     }
-  }  
+  }
 
   if (!src[S_TIMEOUT_MS].isNull()) {
     uint32_t value = src[S_TIMEOUT_MS].as<uint32_t>();

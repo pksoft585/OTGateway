@@ -20,7 +20,7 @@ EspnowTask* tEspnow = nullptr;
 
 void setup() {
   Serial.begin(115200);
-  delay(500); 
+  delay(500);
   Serial.println("\n--- ESP32-S3 initializing ---");
 
   // Display init
@@ -46,7 +46,7 @@ void setup() {
     Serial.print("Display initialization failed, reason = ");
     Serial.println(displayInitResultToString(display_init_result));
   }
-  
+
   Serial.println("--- ESP32-S3 initialized ---\n");
 }
 

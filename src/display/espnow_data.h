@@ -7,13 +7,13 @@
 
 #pragma pack(push, 1)
 
-enum MessageType : uint8_t { 
-    PAIR_REQUEST = 1, 
+enum MessageType : uint8_t {
+    PAIR_REQUEST = 1,
     PAIR_RESPONSE,
     DATA_TERM,
     DATA_DISP,
     HEARTBEAT,
-    DATA_TEMP 
+    DATA_TEMP
 };
 
 struct pValues {
@@ -101,9 +101,9 @@ struct
     uint8_t to_sent = 0;
     uint8_t received = 0;
     uint32_t last_data = 0;
-    uint32_t timeout_ms = 15000; 
+    uint32_t timeout_ms = 15000;
     uint32_t lastPairAttempt = 0;
-    uint32_t hearbeatTime = 10000; 
+    uint32_t hearbeatTime = 10000;
 } espnow;
 
 uint8_t displayMac[6];
@@ -113,7 +113,7 @@ uint8_t broadcastMac[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 uint8_t displayChannel = 6;
 uint8_t thermostatChannel = 6;
 
-uint8_t current_scan_channel = 1; 
+uint8_t current_scan_channel = 1;
 const uint16_t CHANNEL_SWITCH_DELAY = 5000;
 
 static void defaultPageValues()

@@ -39,7 +39,7 @@
 #define DISP_VBACK_PORCH  30
 #define DISP_PCLK_ACT_NEG 1
 #define DISP_PREFER_SPEED 8000000L
-#define DISP_BOUNCE       false 
+#define DISP_BOUNCE       false
 
 // Display resolution
 #define DISP_WIDTH  480

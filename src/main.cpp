@@ -16,6 +16,11 @@
 
 #include <LittleFS.h>
 
+// Display Include
+#if defined(DISPLAY_ENABLED)
+  #include "display.h"
+#endif
+
 // Vars
 Sensors::Result sensorsResults[SENSORS_AMOUNT];
 
@@ -54,6 +59,12 @@ extern "C" void app_main() {
   }
 
   initConfig();
+
+  // Display Init
+#if defined(DISPLAY_ENABLED)
+  auto display_init_result = display_init();
+#endif
+
   initNetwork();
   initControl();
   initRegulator();
@@ -64,6 +75,16 @@ extern "C" void app_main() {
   initSystem();
   initSensors();
 
+  // Display Task
+  #if defined(DISPLAY_ENABLED)
+    if (display_init_result == DisplayInitResult::OK) {
+      ESP_LOGI(L_MAIN, "Display task ready to start");
+      initDisplay();
+    } else {
+      ESP_LOGI(L_MAIN, "Display initialization failed, reason = %u", displayInitResultToString(display_init_result));
+    }
+  #endif
+  
   // App runs control and MQTT tasks
   if (!appTaskManager.asyncStart(4608, 4, tskNO_AFFINITY, 100, false)) {
     esp_system_abort("Failed to start App task manager");

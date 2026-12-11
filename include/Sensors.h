@@ -59,6 +59,14 @@ public:
     DHT11                   = 53,
     DHT22                   = 54,
 
+#if defined(DISPLAY_TEMP_AHT20)
+    AHT20                   = 55,
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+    ESPNOW                  = 56,
+#endif
+
     HEATING_SETPOINT_TEMP   = 253,
     MANUAL                  = 254,
     NOT_CONFIGURED          = 255
@@ -350,6 +358,15 @@ public:
         case Type::BLUETOOTH:
         case Type::DHT11:
         case Type::DHT22:
+        
+#if defined(DISPLAY_TEMP_AHT20)
+        case Type::AHT20:
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+        case Type::ESPNOW:
+#endif
+
         case Type::HEATING_SETPOINT_TEMP:
           purpose = Purpose::TEMPERATURE;
           break;
@@ -827,6 +844,50 @@ private:
     return true;
   }
 };
+
+// AHT20 sensor
+#if defined(DISPLAY_TEMP_AHT20)
+typedef struct {
+    float temperature;
+    float humidity;
+    int period;
+    int snd_period;
+    uint32_t last_read;
+    uint32_t last_snd;
+    bool read;
+    bool found;
+} SensorAHTX;
+
+  SensorAHTX SensorAHT20 = {
+    .temperature = 0.0f,
+    .humidity = 0.0f,
+    .period = 10000,
+    .snd_period = 60000,
+    .last_read = 0,
+    .last_snd = 0,
+    .read = false,
+    .found = false
+  };
+#endif
+
+// EspNow sensor
+#if defined(DISPLAY_TEMP_ESPNOW)
+typedef struct {
+    float temperature;
+    float humidity;
+    bool read;
+    bool found;
+    uint32_t timestamp;
+} SensorEspNowX;
+
+  SensorEspNowX SensorESPNOW = {
+    .temperature = 0.0f,
+    .humidity = 0.0f,
+    .read = false,
+    .found = false,
+    .timestamp = 0
+  };
+#endif
 
 inline uint8_t Sensors::maxSensors = 0;
 inline Sensors::Settings* Sensors::settings = nullptr;

@@ -393,6 +393,10 @@ static void restApi() {
     toJson(settings.externalPump, settingsDoc[S_EXTERNAL_PUMP].to<JsonObject>());
     toJson(settings.cascadeControl, settingsDoc[S_CASCADE_CONTROL].to<JsonObject>());
 
+#if defined(DISPLAY_ENABLED)
+    toJson(settings.display, settingsDoc[S_DISPLAY].to<JsonObject>());
+#endif
+
     // Add sensor settings
     for (uint8_t sensorId = 0; sensorId <= Sensors::getMaxId(); sensorId++) {
       if (const auto sensor = Sensors::getSettings(sensorId)) {
@@ -564,6 +568,11 @@ static void restApi() {
     } else if (section == S_CASCADE_CONTROL) {
       toJson(settings.cascadeControl, doc);
 
+#if defined(DISPLAY_ENABLED)
+    } else if (section == S_DISPLAY) {
+      toJson(settings.display, doc);
+#endif
+
     } else {
       delete response;
       return request->send(404);
@@ -633,6 +642,11 @@ static void restApi() {
     } else if (section == S_CASCADE_CONTROL) {
       result = fromJson(requestDoc, settings.cascadeControl);
 
+#if defined(DISPLAY_ENABLED)
+    } else if (section == S_DISPLAY) {
+      result = fromJson(requestDoc, settings.display);
+#endif
+
     } else {
       return request->send(404);
     }
@@ -701,6 +715,11 @@ static void restApi() {
 
     } else if (section == S_CASCADE_CONTROL) {
       toJson(settings.cascadeControl, responseDoc);
+
+#if defined(DISPLAY_ENABLED)
+    } else if (section == S_DISPLAY) {
+      toJson(settings.display, responseDoc);
+#endif
     }
 
     // Send response
@@ -1135,6 +1154,20 @@ static void restApi() {
     // Add flash information
     auto docFlash = doc[S_FLASH].to<JsonObject>();
     docFlash[S_SIZE] = ESP.getFlashChipSize();
+
+    // Add build features
+    auto docFeatures = doc["features"].to<JsonObject>();
+    #if defined(DISPLAY_TEMP_AHT20)
+      docFeatures["aht20"] = true;
+    #else
+      docFeatures["aht20"] = false;
+    #endif
+
+    #if defined(DISPLAY_TEMP_ESPNOW)
+      docFeatures["espnow"] = true;
+    #else
+      docFeatures["espnow"] = false;
+    #endif
 
     // Send response
     response->setLength();

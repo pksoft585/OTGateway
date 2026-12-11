@@ -21,6 +21,15 @@ inline const char L_SENSORS[]                              = "SENSORS";
 inline const char L_SENSORS_SETTINGS[]                     = "SENSORS.SETTINGS";
 inline const char L_SENSORS_DALLAS[]                       = "SENSORS.DALLAS";
 inline const char L_SENSORS_DHT[]                          = "SENSORS.DHT";
+
+#if defined(DISPLAY_TEMP_AHT20)
+inlineconst char L_SENSORS_AHT20[]                         = "SENSORS.AHT20";
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+inlineconst char L_SENSORS_ESPNOW[]                        = "SENSORS.ESPNOW";
+#endif
+
 inline const char L_SENSORS_NTC[]                          = "SENSORS.NTC";
 inline const char L_SENSORS_BLE[]                          = "SENSORS.BLE";
 inline const char L_REGULATOR[]                            = "REGULATOR";
@@ -236,3 +245,11 @@ inline const char S_VERSION[]                              = "version";
 inline const char S_W5500[]                                = "w5500";
 inline const char S_WEBSERIAL[]                            = "web_serial";
 inline const char S_WIFI[]                                 = "wifi";
+
+#if defined(DISPLAY_ENABLED)
+inline const char S_DISPLAY[]                              = "display";
+inline const char S_BRIGHTNESS[]                           = "brightness";
+inline const char S_TIMEOUT_MS[]                           = "timeout_ms";
+inline const char S_LANGUAGE[]                             = "language";
+inline const char L_DISPLAY[]                              = "DISPLAY";
+#endif

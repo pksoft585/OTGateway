@@ -1084,6 +1084,20 @@ static bool publishSensor(const Sensors::Settings& sensor, const Sensors::Result
       published &= publishValue(mqttTopic(S_SENSORS, sensor.slug, S_HUMIDITY), humidity, 3);
       break;
 
+#if defined(DISPLAY_TEMP_AHT20)
+    case Sensors::Type::AHT20:
+      published &= publishValue(mqttTopic(S_SENSORS, sensor.slug, S_TEMPERATURE), convertedPrimary, 3);
+      published &= publishValue(mqttTopic(S_SENSORS, sensor.slug, S_HUMIDITY), humidity, 3);
+      break;
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+    case Sensors::Type::ESPNOW:
+      published &= publishValue(mqttTopic(S_SENSORS, sensor.slug, S_TEMPERATURE), convertedPrimary, 3);
+      published &= publishValue(mqttTopic(S_SENSORS, sensor.slug, S_HUMIDITY), humidity, 3);
+      break;
+#endif
+
     case Sensors::Type::DALLAS_TEMP:
       published &= publishValue(mqttTopic(S_SENSORS, sensor.slug, S_SIGNAL_QUALITY), std::to_string(result.signalQuality));
       published &= publishValue(mqttTopic(S_SENSORS, sensor.slug, S_VALUE), convertedPrimary, 3);
@@ -1119,6 +1133,22 @@ static void publishHaSensor(const Sensors::Settings& sensor) {
       publishDynamicSensor(sensor, Sensors::ValueType::TEMPERATURE);
       publishDynamicSensor(sensor, Sensors::ValueType::HUMIDITY);
       break;
+
+#if defined(DISPLAY_TEMP_AHT20)
+    case Sensors::Type::AHT20:
+      publishConnectionDynamicSensor(sensor);
+      publishDynamicSensor(sensor, Sensors::ValueType::TEMPERATURE);
+      publishDynamicSensor(sensor, Sensors::ValueType::HUMIDITY);
+      break;
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+    case Sensors::Type::ESPNOW:
+      publishConnectionDynamicSensor(sensor);
+      publishDynamicSensor(sensor, Sensors::ValueType::TEMPERATURE);
+      publishDynamicSensor(sensor, Sensors::ValueType::HUMIDITY);
+      break;
+#endif
 
     case Sensors::Type::DALLAS_TEMP:
       publishConnectionDynamicSensor(sensor);
@@ -1163,6 +1193,22 @@ static void unpublishHaSensor(const Sensors::Settings& sensor) {
       deleteDynamicSensor(sensor, Sensors::ValueType::TEMPERATURE);
       deleteDynamicSensor(sensor, Sensors::ValueType::HUMIDITY);
       break;
+
+#if defined(DISPLAY_TEMP_AHT20)
+    case Sensors::Type::AHT20:
+      deleteConnectionDynamicSensor(sensor);
+      deleteDynamicSensor(sensor, Sensors::ValueType::TEMPERATURE);
+      deleteDynamicSensor(sensor, Sensors::ValueType::HUMIDITY);
+      break;
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+    case Sensors::Type::ESPNOW:
+      deleteConnectionDynamicSensor(sensor);
+      deleteDynamicSensor(sensor, Sensors::ValueType::TEMPERATURE);
+      deleteDynamicSensor(sensor, Sensors::ValueType::HUMIDITY);
+      break;
+#endif
 
     case Sensors::Type::DALLAS_TEMP:
       deleteConnectionDynamicSensor(sensor);

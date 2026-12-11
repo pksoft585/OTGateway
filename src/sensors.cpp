@@ -614,6 +614,76 @@ static Task readNtcSensorsTask("Read NTC sensors", [](void*) {
   }
 });
 
+#if defined(DISPLAY_TEMP_AHT20)
+static Task readAht20SensorsTask("Read AHT20 sensors", [](void*) {
+  for (uint8_t sensorId = 0; sensorId <= Sensors::getMaxId(); sensorId++) {
+    const auto sSensor = Sensors::getSettings(sensorId);
+    if (!sSensor) {
+      continue;
+    }
+
+    if (!sSensor->enabled || sSensor->type != Sensors::Type::AHT20 || sSensor->purpose == Sensors::Purpose::NOT_CONFIGURED) {
+      continue;
+    }
+
+    if (!SensorAHT20.found) {
+      ESP_LOGW(
+        L_SENSORS_AHT20, "Sensor #%hhu '%s': not initialized",
+        sensorId, sSensor->name
+      );
+      continue;
+    }
+
+    SensorAHT20.read = true;
+
+    ESP_LOGD(
+      L_SENSORS_AHT20, "Sensor #%hhu '%s', temp: %.2f, humidity: %.2f",
+      sensorId, sSensor->name, SensorAHT20.temperature, SensorAHT20.humidity
+    );
+
+    // set temp
+    Sensors::setValueById(sensorId, SensorAHT20.temperature, Sensors::ValueType::TEMPERATURE);
+    // set humidity
+    Sensors::setValueById(sensorId, SensorAHT20.humidity, Sensors::ValueType::HUMIDITY);
+  }
+});
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+static Task readESPNOWSensorsTask("Read ESPNOW sensors", [](void*) {
+  for (uint8_t sensorId = 0; sensorId <= Sensors::getMaxId(); sensorId++) {
+    const auto sSensor = Sensors::getSettings(sensorId);
+    if (!sSensor) {
+      continue;
+    }
+
+    if (!sSensor->enabled || sSensor->type != Sensors::Type::ESPNOW || sSensor->purpose == Sensors::Purpose::NOT_CONFIGURED) {
+      continue;
+    }
+
+    if (!SensorESPNOW.found) {
+      ESP_LOGW(
+        L_SENSORS_ESPNOW, "Sensor #%hhu '%s': not initialized",
+        sensorId, sSensor->name
+      );
+      continue;
+    }
+
+    SensorESPNOW.read = true;
+
+    ESP_LOGD(
+      L_SENSORS_ESPNOW, "Sensor #%hhu '%s', temp: %.2f, humidity: %.2f",
+      sensorId, sSensor->name, SensorESPNOW.temperature, SensorESPNOW.humidity
+    );
+
+    // set temp
+    Sensors::setValueById(sensorId, SensorESPNOW.temperature, Sensors::ValueType::TEMPERATURE);
+    // set humidity
+    Sensors::setValueById(sensorId, SensorESPNOW.humidity, Sensors::ValueType::HUMIDITY);
+  }
+});
+#endif
+
 #if USE_BLE
 static Task scanBleSensorsTask("Scan BLE sensors", [](void*) {
   scanBleSensors();
@@ -661,6 +731,22 @@ void initSensors() {
     })
     .resume(15000);
   sensorsTaskManager.addTask(readNtcSensorsTask);
+
+#if defined(DISPLAY_TEMP_AHT20)
+  readAht20SensorsTask.setEnabledWhen([] {
+      return canRunSensors() && Sensors::hasByType(Sensors::Type::AHT20, true);
+    })
+    .resume(15000);
+  sensorsTaskManager.addTask(readAht20SensorsTask);
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+  readESPNOWSensorsTask.setEnabledWhen([] {
+      return canRunSensors() && Sensors::hasByType(Sensors::Type::ESPNOW, true);
+    })
+    .resume(15000);
+  sensorsTaskManager.addTask(readESPNOWSensorsTask);
+#endif
 
   #if USE_BLE
   scanBleSensorsTask.setEnabledWhen([] {

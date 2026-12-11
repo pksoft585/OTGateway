@@ -6,6 +6,14 @@
 #include "types.h"
 #include "Sensors.h"
 
+#if defined(DISPLAY_ENABLED)
+#include "display/dt_local.h"
+#endif
+
+#if defined(DISPLAY_TYPE_DIYLESS3)
+#include "display/dt_diyless3.h"
+#endif    
+
 struct NetworkSettings {
   char hostname[25] = DEFAULT_HOSTNAME;
   NetworkMode type = NetworkMode::STA;
@@ -228,6 +236,20 @@ struct CascadeControlSettings {
   } output;
 };
 
+#if defined(DISPLAY_ENABLED)
+struct DisplaySettings {
+      bool enabled = false;
+      uint32_t timeout_ms = 30000; 
+      uint32_t save_time_ms= 3000; 
+      uint32_t collect_time_ms= 1000; 
+      uint32_t splash_time_ms= 3000;
+      uint8_t brightness = 85;
+      Language language = Language::EN;
+      int heating_minTemp10 = 150;
+      int heating_maxTemp10 = 300;
+  };
+#endif
+
 struct Settings {
   SystemSettings system;
   PortalSettings portal;
@@ -240,6 +262,10 @@ struct Settings {
   EquithermSettings equitherm;
   ExternalPumpSettings externalPump;
   CascadeControlSettings cascadeControl;
+
+#if defined(DISPLAY_ENABLED)
+  DisplaySettings display;
+#endif
 
   char validationValue[8] = SETTINGS_VALID_VALUE;
 };

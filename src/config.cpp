@@ -3109,6 +3109,83 @@ SettingResult fromJson(JsonVariantConst src, EquithermSettings& dst) {
   return result;
 }
 
+#if defined(DISPLAY_ENABLED)
+// Display settings
+
+JsonVariant toJson(const DisplaySettings& src, JsonVariant dst) {
+  auto display = dst.to<JsonObject>();
+  display[S_ENABLED] = src.enabled;
+  display[S_BRIGHTNESS] = src.brightness;
+  display[S_TIMEOUT_MS] = src.timeout_ms / 1000;
+  display[S_MAX_TEMP] = src.heating_maxTemp10 / 10;
+  display[S_MIN_TEMP] = src.heating_minTemp10 / 10;
+  display[S_LANGUAGE] = static_cast<uint8_t>(src.language);
+
+  return dst;
+}
+
+SettingResult fromJson(JsonVariantConst src, DisplaySettings& dst) {
+  SettingResult result;
+
+  if (!src[S_BRIGHTNESS].isNull()) {
+    uint8_t value = src[S_BRIGHTNESS].as<uint8_t>();
+    if (value > 100) value = 100;
+    result.accepted = true;
+    if (value != dst.brightness) {
+      dst.brightness = value;
+      result.changed = true;
+    }
+  }  
+
+  if (!src[S_TIMEOUT_MS].isNull()) {
+    uint32_t value = src[S_TIMEOUT_MS].as<uint32_t>();
+    if (value > 120) value = 120;
+    value = value*1000;
+    result.accepted = true;
+    if (value != dst.timeout_ms) {
+      dst.timeout_ms = value;
+      result.changed = true;
+    }
+  }
+
+  if (!src[S_MAX_TEMP].isNull()) {
+    uint32_t value = src[S_MAX_TEMP].as<uint32_t>();
+    value = constrain(value, 30, 90);
+    value *= 10;
+    result.accepted = true;
+    if (value != dst.heating_maxTemp10) {
+      dst.heating_maxTemp10 = value;
+      result.changed = true;
+    }
+  }
+
+  if (!src[S_MIN_TEMP].isNull()) {
+    uint32_t value = src[S_MIN_TEMP].as<uint32_t>();
+    value = constrain(value, 0, 29);
+    value *= 10;
+    result.accepted = true;
+    if (value != dst.heating_minTemp10) {
+      dst.heating_minTemp10 = value;
+      result.changed = true;
+    }
+  }
+
+  if (!src[S_LANGUAGE].isNull()) {
+    uint8_t value = src[S_LANGUAGE].as<uint8_t>();
+    if (value <= static_cast<uint8_t>(Language::SK)) {
+      auto language = static_cast<Language>(value);
+      result.accepted = true;
+      if (language != dst.language) {
+        dst.language = language;
+        result.changed = true;
+      }
+    }
+  }
+
+  return result;
+}
+#endif
+
 // External pump settings
 
 JsonVariant toJson(const ExternalPumpSettings& src, JsonVariant dst) {
@@ -3647,6 +3724,15 @@ SettingResult fromJson(const JsonVariantConst src, Sensors::Settings& dst) {
       #endif
       case static_cast<uint8_t>(Sensors::Type::DHT11):
       case static_cast<uint8_t>(Sensors::Type::DHT22):
+
+#if defined(DISPLAY_TEMP_AHT20)
+      case static_cast<uint8_t>(Sensors::Type::AHT20):
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+      case static_cast<uint8_t>(Sensors::Type::ESPNOW):
+#endif
+
       case static_cast<uint8_t>(Sensors::Type::HEATING_SETPOINT_TEMP):
       case static_cast<uint8_t>(Sensors::Type::MANUAL):
       case static_cast<uint8_t>(Sensors::Type::NOT_CONFIGURED):
@@ -3670,6 +3756,16 @@ SettingResult fromJson(const JsonVariantConst src, Sensors::Settings& dst) {
         dst.gpio = GPIO_IS_NOT_CONFIGURED;
         result.changed = true;
       }
+
+#if defined(DISPLAY_TEMP_AHT20)
+    } else if (dst.type = Sensors::Type::AHT20) {
+        result.accepted = true;
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+    } else if (dst.type != Sensors::Type::ESPNOW) {
+        result.accepted = true;
+#endif
 
     } else if (src[S_GPIO].is<JsonString>() && src[S_GPIO].as<JsonString>().size() == 0) {
       result.accepted = true;
@@ -3824,7 +3920,17 @@ JsonVariant toJson(const Sensors::Settings& sSensor, const Sensors::Result& rSen
   dst[S_SIGNAL_QUALITY] = rSensor.signalQuality;
 
   const auto& [primary, humidity, battery, rssi] = rSensor.values;
-  if (sSensor.type == Sensors::Type::BLUETOOTH || sSensor.type == Sensors::Type::DHT11 || sSensor.type == Sensors::Type::DHT22) {
+  if (sSensor.type == Sensors::Type::BLUETOOTH || sSensor.type == Sensors::Type::DHT11 || sSensor.type == Sensors::Type::DHT22
+
+#if defined(DISPLAY_TEMP_AHT20)
+    || sSensor.type == Sensors::Type::AHT20
+#endif
+
+#if defined(DISPLAY_TEMP_ESPNOW)
+    || sSensor.type == Sensors::Type::ESPNOW
+#endif
+
+  ) {
     dst[S_TEMPERATURE] = roundf(convertTemp(primary, UnitSystem::METRIC, settings.system.unitSystem), 3);
     dst[S_HUMIDITY] = roundf(humidity, 3);
 

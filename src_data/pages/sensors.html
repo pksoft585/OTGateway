@@ -213,6 +213,26 @@
         const templateNode = container.querySelector("#template");
 
         try {
+          const infoRes = await fetch("/api/info", { cache: "no-cache", credentials: "include" });
+          if (infoRes.ok) {
+            const info = await infoRes.json();
+            const optAht20 = templateNode.querySelector("select[name='type'] option[value='55']");
+            const optEspnow = templateNode.querySelector("select[name='type'] option[value='56']");
+
+            if (optAht20 && !info.features?.aht20) {
+              optAht20.disabled = true;
+              optAht20.hidden = true;
+            }
+            if (optEspnow && !info.features?.espnow) {
+              optEspnow.disabled = true;
+              optEspnow.hidden = true;
+            }
+          }
+        } catch (e) {
+          console.log(e);
+        }
+
+        try {
           const response = await fetch("/api/sensors", {
             cache: "no-cache",
             credentials: "include"

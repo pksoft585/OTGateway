@@ -38,6 +38,9 @@ static lv_color_t *lv_buf2 = nullptr;
 LV_IMG_DECLARE(ot_icon_boot);
 #endif
 
+// DisplayTask Interval & Task priority
+#define DISPLAYTASK_INTERVAL 33
+
 // AHT20 sensor
 #if defined(DISPLAY_TEMP_AHT20)
 Adafruit_AHTX0 aht20;

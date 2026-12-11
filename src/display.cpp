@@ -1,3 +1,6 @@
+#include "display.h"
+
+#include "app.h"
 #include "display/dt_local.h"
 #include "display/dt_pages.h"
 
@@ -19,10 +22,6 @@
 #include "display/espnow_data.h"
 #endif
 
-// Externed vars/settings
-extern Variables vars;
-extern Settings settings;
-
 struct
 {
     bool on = true;
@@ -35,8 +34,7 @@ struct
 
 #if defined(DISPLAY_TYPE_ESPNOW)
 
-//  Remote Display
-
+// Remote Display
 // Forward declarations
 static bool collectEspnowValues();
 
@@ -688,218 +686,219 @@ static void normalizeDisplaySettings()
     }
 }
 
+void displayLoop();
+
 // Display Task definition
-class DisplayTask : public LeanTask
-{
-public:
-    DisplayTask(bool _enabled = false, unsigned long _interval = 0) : LeanTask(_enabled, _interval) {}
-
-protected:
-
-private:
+static Task displayTask("Display", [](void*) {
+    displayLoop();
+});
 
 #if defined(DISPLAY_TYPE_ESPNOW)
 //  Remote Display
-    void setup() override
+void initDisplay()
+{
+    settings.display.enabled = true;
+    normalizeDisplaySettings();
+    thermostatChannel = networkSettings.wifi.ap.channel;
+    if (thermostatChannel == 0 || thermostatChannel > 13)
     {
-        settings.display.enabled = true;
-        normalizeDisplaySettings();
-        thermostatChannel = networkSettings.wifi.ap.channel;
-        if (thermostatChannel == 0 || thermostatChannel > 13)
-        {
-            thermostatChannel = 6;
-        }
+        thermostatChannel = 6;
     }
 
-    void loop() override
+    displayTask.setInterval(DISPLAYTASK_INTERVAL);
+    appTaskManager.addTask(displayTask);
+}
+
+void displayLoop()
+{
+    uint32_t current_time = millis();
+
+    if (current_time - display.last_heartbeat >= espnow.hearbeatTime)
     {
-        uint32_t current_time = millis();
+        display.last_heartbeat = current_time;
 
-        if (current_time - display.last_heartbeat >= espnow.hearbeatTime)
+        if (espnow.paired)
         {
-            display.last_heartbeat = current_time;
-
-            if (espnow.paired)
+            esp_err_t result = esp_now_send(displayMac, (uint8_t *)&espnow_heartbeat, sizeof(heartbeatData));
+            if (result != ESP_OK)
             {
-                esp_err_t result = esp_now_send(displayMac, (uint8_t *)&espnow_heartbeat, sizeof(heartbeatData));
-                if (result != ESP_OK)
-                {
-                    ESP_LOGW(L_DISPLAY, "Esp-now: Heartbeat sending error: %d!", result);
-                }
-            }
-        }
-
-        if ((current_time - display.last_collect) > settings.display.collect_time_ms)
-        {
-            display.last_collect = current_time;
-            if (espnow.paired && collectEspnowValues())
-            {
-                espnow.to_sent = true;
-            }
-        }
-
-        if (espnow.initialized)
-        {
-            if (espnow.received > 0)
-            {
-                storeEspnowValues();
-                espnow.received = 0;
-            }
-
-            if ((current_time - display.last_save) > settings.display.save_time_ms)
-            {
-                display.last_save = current_time;
-                if (display.to_save)
-                {
-                    requestSaveSettings();
-                    display.to_save = false;
-                }
-            }
-
-            if (espnow.to_sent && !display.to_save)
-            {
-                espnow.to_sent = false;
-                esp_err_t result = esp_now_send(displayMac, (uint8_t *)&espnow_therm, sizeof(thermostatValues));
-
-                if (result != ESP_OK)
-                {
-                    ESP_LOGW(L_DISPLAY, "Esp-now: Data sending error: %d!", result);
-                }
+                ESP_LOGW(L_DISPLAY, "Esp-now: Heartbeat sending error: %d!", result);
             }
         }
     }
 
-#else
-
-//  Local Display
-    void setup() override
+    if ((current_time - display.last_collect) > settings.display.collect_time_ms)
     {
-        settings.display.enabled = true;
-        normalizeDisplaySettings();
-        temperatureUnit = (settings.system.unitSystem == UnitSystem::METRIC) ? "°C" : "°F";
-
-#if defined(DISPLAY_TEMP_AHT20)
-        SensorAHT20.found = dt_aht20;
-#endif
-
-#if defined(DISPLAY_SPLASH_SCREEN)
-        vTaskDelay(pdMS_TO_TICKS(settings.display.splash_time_ms));
-#endif
-
-        collectPageValues();
-        createUI();
-        renderPage(currentPage);
-        updateUI();
-        lv_timer_handler();
-        lv_refr_now(NULL);
-        display.last_touch = millis();
-        touch.blocked = false;
-        touch.wait_release = true;
-        displayOn();
+        display.last_collect = current_time;
+        if (espnow.paired && collectEspnowValues())
+        {
+            espnow.to_sent = true;
+        }
     }
 
-    void loop() override
+    if (espnow.initialized)
     {
-        uint32_t current_time = millis();
-
-        if (vars.states.restarting || vars.states.upgrading)
+        if (espnow.received > 0)
         {
-            return;
+            storeEspnowValues();
+            espnow.received = 0;
         }
-
-#if defined(TOUCH_TYPE_GT911)
-        touch.dev->read();
-        touch.pressed = touch.dev->isTouched;
-        if (touch.pressed)
-        {
-            touch.x = touch.dev->points[0].x;
-            touch.y = touch.dev->points[0].y;
-        }
-#endif
-
-#if defined(TOUCH_TYPE_FT6X36)
-        touch.pressed = touch.dev->touched();
-        if (touch.pressed)
-            {
-                auto p = touch.dev->getPoint();
-                touch.x = p.x;
-                touch.y = p.y;
-            }
-#endif
-
-#if defined(TOUCH_TYPE_CST816)
-        touch.pressed = touch.dev->available();
-        if (touch.pressed)
-        {
-            touch.x = touch.dev->x;
-            touch.y = touch.dev->y;
-        }
-#endif
-
-        if (touch.pressed && !touch.last_state)
-        {
-            if (!display.on)
-            {
-                setActivePriority();
-                if (currentPage == DisplayPage::DISP)
-                {
-                    currentPage = DisplayPage::HEATING;
-                    renderPage(currentPage);
-                }
-                display.last_touch = current_time;
-                touch.wait_release = true;
-                updateUI();
-                lv_timer_handler();
-                displayOn();
-                touch.last_state = touch.pressed;
-                return;
-            }
-            display.last_touch = current_time;
-        }
-        touch.last_state = touch.pressed;
-
-#if defined(DISPLAY_TEMP_AHT20)
-        if (SensorAHT20.read)
-        {
-            if ((current_time - SensorAHT20.last_read) > SensorAHT20.period)
-            {
-                SensorAHT20.last_read = current_time;
-                update_aht20();
-            }
-        }
-#endif
 
         if ((current_time - display.last_save) > settings.display.save_time_ms)
         {
             display.last_save = current_time;
             if (display.to_save)
             {
-                fsSettings.update();
+                requestSaveSettings();
                 display.to_save = false;
             }
         }
 
-        if ((current_time - display.last_collect) > settings.display.collect_time_ms)
+        if (espnow.to_sent && !display.to_save)
         {
-            display.last_collect = current_time;
-            collectPageValues();
-        }
+            espnow.to_sent = false;
+            esp_err_t result = esp_now_send(displayMac, (uint8_t *)&espnow_therm, sizeof(thermostatValues));
 
-        if (!(settings.display.timeout_ms == 0))
-        {
-            if (display.on && (current_time - display.last_touch > settings.display.timeout_ms))
+            if (result != ESP_OK)
             {
-                displayOff();
-                setSleepPriority();
+                ESP_LOGW(L_DISPLAY, "Esp-now: Data sending error: %d!", result);
             }
         }
-
-        if (!display.on) return;
-
-        updateUI();
-        lv_timer_handler();
     }
+}
 
+#else
+
+//  Local Display
+void initDisplay()
+{
+    settings.display.enabled = true;
+    normalizeDisplaySettings();
+    temperatureUnit = (settings.system.unitSystem == UnitSystem::METRIC) ? "°C" : "°F";
+
+#if defined(DISPLAY_TEMP_AHT20)
+    SensorAHT20.found = dt_aht20;
 #endif
 
-};
+#if defined(DISPLAY_SPLASH_SCREEN)
+    vTaskDelay(pdMS_TO_TICKS(settings.display.splash_time_ms));
+#endif
+
+    collectPageValues();
+    createUI();
+    renderPage(currentPage);
+    updateUI();
+    lv_timer_handler();
+    lv_refr_now(NULL);
+    display.last_touch = millis();
+    touch.blocked = false;
+    touch.wait_release = true;
+    displayOn();
+
+    displayTask.setInterval(DISPLAYTASK_INTERVAL);
+    appTaskManager.addTask(displayTask);
+}
+
+void displayLoop()
+{
+    uint32_t current_time = millis();
+
+    if (vars.states.restarting || vars.states.upgrading)
+    {
+        return;
+    }
+
+#if defined(TOUCH_TYPE_GT911)
+    touch.dev->read();
+    touch.pressed = touch.dev->isTouched;
+    if (touch.pressed)
+    {
+        touch.x = touch.dev->points[0].x;
+        touch.y = touch.dev->points[0].y;
+    }
+#endif
+
+#if defined(TOUCH_TYPE_FT6X36)
+    touch.pressed = touch.dev->touched();
+    if (touch.pressed)
+        {
+            auto p = touch.dev->getPoint();
+            touch.x = p.x;
+            touch.y = p.y;
+        }
+#endif
+
+#if defined(TOUCH_TYPE_CST816)
+    touch.pressed = touch.dev->available();
+    if (touch.pressed)
+    {
+        touch.x = touch.dev->x;
+        touch.y = touch.dev->y;
+    }
+#endif
+
+    if (touch.pressed && !touch.last_state)
+    {
+        if (!display.on)
+        {
+            setActivePriority();
+            if (currentPage == DisplayPage::DISP)
+            {
+                currentPage = DisplayPage::HEATING;
+                renderPage(currentPage);
+            }
+            display.last_touch = current_time;
+            touch.wait_release = true;
+            updateUI();
+            lv_timer_handler();
+            displayOn();
+            touch.last_state = touch.pressed;
+            return;
+        }
+        display.last_touch = current_time;
+    }
+    touch.last_state = touch.pressed;
+
+#if defined(DISPLAY_TEMP_AHT20)
+    if (SensorAHT20.read)
+    {
+        if ((current_time - SensorAHT20.last_read) > SensorAHT20.period)
+        {
+            SensorAHT20.last_read = current_time;
+            update_aht20();
+        }
+    }
+#endif
+
+    if ((current_time - display.last_save) > settings.display.save_time_ms)
+    {
+        display.last_save = current_time;
+        if (display.to_save)
+        {
+            fsSettings.update();
+            display.to_save = false;
+        }
+    }
+
+    if ((current_time - display.last_collect) > settings.display.collect_time_ms)
+    {
+        display.last_collect = current_time;
+        collectPageValues();
+    }
+
+    if (!(settings.display.timeout_ms == 0))
+    {
+        if (display.on && (current_time - display.last_touch > settings.display.timeout_ms))
+        {
+            displayOff();
+            setSleepPriority();
+        }
+    }
+
+    if (!display.on) return;
+
+    updateUI();
+    lv_timer_handler();
+}
+
+#endif

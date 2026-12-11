@@ -857,10 +857,10 @@ static std::string makeDynamicSensorId(const Sensors::Settings& sensor, Sensors:
   const bool multiple = sensor.type == Sensors::Type::BLUETOOTH || sensor.type == Sensors::Type::DHT11 || sensor.type == Sensors::Type::DHT22
 
 #if defined(DISPLAY_TEMP_AHT20)
-        || sSensor.type == Sensors::Type::AHT20
+        || sensor.type == Sensors::Type::AHT20
 #endif
 #if defined(DISPLAY_TEMP_ESPNOW)
-        || sSensor.type == Sensors::Type::ESPNOW
+        || sensor.type == Sensors::Type::ESPNOW
 #endif
     ;
 
@@ -1002,10 +1002,10 @@ void publishDynamicSensor(const Sensors::Settings& sensor, Sensors::ValueType va
   if (sensor.type == Sensors::Type::BLUETOOTH || sensor.type == Sensors::Type::DHT11 || sensor.type == Sensors::Type::DHT22
 
 #if defined(DISPLAY_TEMP_AHT20)
-        || sSensor.type == Sensors::Type::AHT20
+        || sensor.type == Sensors::Type::AHT20
 #endif
 #if defined(DISPLAY_TEMP_ESPNOW)
-        || sSensor.type == Sensors::Type::ESPNOW
+        || sensor.type == Sensors::Type::ESPNOW
 #endif
     ) {
 

@@ -1,3 +1,7 @@
+#pragma once
+
+#include <stdint.h>
+
 // Enum for display initialization results
 enum class DisplayInitResult : uint8_t
 {

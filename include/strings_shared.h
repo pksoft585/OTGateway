@@ -23,11 +23,11 @@ inline const char L_SENSORS_DALLAS[]                       = "SENSORS.DALLAS";
 inline const char L_SENSORS_DHT[]                          = "SENSORS.DHT";
 
 #if defined(DISPLAY_TEMP_AHT20)
-inlineconst char L_SENSORS_AHT20[]                         = "SENSORS.AHT20";
+inline const char L_SENSORS_AHT20[]                        = "SENSORS.AHT20";
 #endif
 
 #if defined(DISPLAY_TEMP_ESPNOW)
-inlineconst char L_SENSORS_ESPNOW[]                        = "SENSORS.ESPNOW";
+inline const char L_SENSORS_ESPNOW[]                       = "SENSORS.ESPNOW";
 #endif
 
 inline const char L_SENSORS_NTC[]                          = "SENSORS.NTC";

@@ -572,6 +572,14 @@ static bool startNetworkConnection() {
 #endif
 
   if (!WiFi.STA.begin()) {
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+    const uint8_t channel = WiFi.channel();
+    if (channel > 0) {
+      espnow_reinit_hook(channel);
+    }
+#endif
+
     return false;
   }
 
@@ -579,6 +587,14 @@ static bool startNetworkConnection() {
   const esp_err_t result = esp_wifi_disconnect();
   if (result != ESP_OK && result != ESP_ERR_WIFI_NOT_CONNECT) {
     ESP_LOGW(L_NETWORK, "Failed cancel STA connection: %s", esp_err_to_name(result));
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+    const uint8_t channel = WiFi.channel();
+    if (channel > 0) {
+      espnow_reinit_hook(channel);
+    }
+#endif
+
     return false;
   }
 
@@ -593,6 +609,14 @@ static bool startNetworkConnection() {
 
   if (networkSettings.staticConfig.dhcp) {
     if (!WiFi.STA.config()) {
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+      const uint8_t channel = WiFi.channel();
+      if (channel > 0) {
+        espnow_reinit_hook(channel);
+      }
+#endif
+
       return false;
     }
 
@@ -604,6 +628,14 @@ static bool startNetworkConnection() {
     dns.fromString(networkSettings.staticConfig.dns);
 
     if (!WiFi.STA.config(ip, gateway, subnet, dns)) {
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+      const uint8_t channel = WiFi.channel();
+      if (channel > 0) {
+        espnow_reinit_hook(channel);
+      }
+#endif
+
       return false;
     }
   }
@@ -613,11 +645,22 @@ static bool startNetworkConnection() {
     connectedTime ? NetworkState::NETWORK_RECONNECTING : NetworkState::NETWORK_CONNECTING
   );
 
-  return WiFi.STA.connect(
+  const bool connected = WiFi.STA.connect(
     networkSettings.wifi.sta.ssid,
     networkSettings.wifi.sta.password[0] ? networkSettings.wifi.sta.password : nullptr,
     networkSettings.wifi.sta.channel
   );
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+  if (!connected) {
+    const uint8_t channel = WiFi.channel();
+    if (channel > 0) {
+      espnow_reinit_hook(channel);
+    }
+  }
+#endif
+
+  return connected;  
 }
 
 // Ethernet driver
@@ -1119,9 +1162,15 @@ static void processNetworkEvents() {
     }
     #endif
 
-    if (!resetWifi()) {
-      return;
+#if defined(DISPLAY_TYPE_ESPNOW)
+    if (networkSettings.type != NetworkMode::ETH) {
+#endif
+      if (!resetWifi()) {
+        return;
+      }
+#if defined(DISPLAY_TYPE_ESPNOW)
     }
+#endif
 
     recoveryPending = false;
   }

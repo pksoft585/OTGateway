@@ -959,7 +959,7 @@ static void processNetworkEvent(const PendingNetworkEvent& pending) {
       break;
     }
 
-    case NetworkEvent::STA_CONNECTED:
+    case NetworkEvent::STA_CONNECTED: {
       if (!shouldEnableWifiRadio()) {
         return;
       }
@@ -975,6 +975,7 @@ static void processNetworkEvent(const PendingNetworkEvent& pending) {
       // Association alone does not confirm a usable IP address.
       staAssociated = true;
       break;
+    }  
 
     case NetworkEvent::STA_GOT_IP:
       if (!shouldEnableWifiRadio() || !pending.value) {

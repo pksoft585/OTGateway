@@ -1222,10 +1222,13 @@ static Task networkTask("Network", [](void*) {
   }
 
   if (networkSettings.type == NetworkMode::ETH) {
+
+#if !defined(DISPLAY_TYPE_ESPNOW)
     if (WiFi.getMode() != WIFI_OFF && !resetWifi()) {
       networkRecoveryRequested.store(true);
       return;
     }
+#endif
 
     #if USE_ETHERNET
     if (!ethStarted.load() && !startEthernet()) {

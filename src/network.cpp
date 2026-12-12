@@ -446,7 +446,10 @@ static void stopAccessPoint() {
 #if defined(DISPLAY_TYPE_ESPNOW)
   wifi_mode_t mode;
   if (esp_wifi_get_mode(&mode) == ESP_OK && mode != WIFI_MODE_NULL) {
-    espnow_reinit_hook(WiFi.channel());
+    const uint8_t channel = WiFi.channel();
+    if (channel > 0) {
+      espnow_reinit_hook(channel);
+    }
   }
 #endif
 
@@ -491,7 +494,7 @@ static void startAccessPoint() {
 
 #if defined(DISPLAY_TYPE_ESPNOW)
   } else {
-      espnow_reinit_hook(networkSettings.wifi.ap.channel);
+    espnow_reinit_hook(networkSettings.wifi.ap.channel);
   }    
 #else      
   }
@@ -504,6 +507,10 @@ static bool resetWifi() {
   const bool restoreAp = WiFi.AP.started();
   connectionPending = false;
   stopMdns();
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+  espnow_deinit_hook();
+#endif
 
   // A failed driver reset must also respect the retry cooldown.
   lastConnectionAttempt = millis();
@@ -539,6 +546,13 @@ static bool stopStation() {
     return false;
   }
 
+#if defined(DISPLAY_TYPE_ESPNOW)
+  const uint8_t channel = WiFi.channel();
+  if (channel > 0) {
+    espnow_reinit_hook(channel);
+  }
+#endif
+
   if (wasStarted) {
     postInterfaceStopped(ARDUINO_EVENT_WIFI_STA_STOP);
   }
@@ -552,6 +566,10 @@ static bool startNetworkConnection() {
   if (!shouldEnableWifiRadio()) {
     return false;
   }
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+  espnow_deinit_hook();
+#endif
 
   if (!WiFi.STA.begin()) {
     return false;
@@ -904,7 +922,10 @@ static void processNetworkEvent(const PendingNetworkEvent& pending) {
       }
 
 #if defined(DISPLAY_TYPE_ESPNOW)
-      espnow_reinit_hook(WiFi.channel());
+    const uint8_t channel = WiFi.channel();
+    if (channel > 0) {
+      espnow_reinit_hook(channel);
+    }
 #endif
 
       // Association alone does not confirm a usable IP address.
@@ -1178,14 +1199,23 @@ static Task reconnectTask("Reconnect network", Task::Type::ONCE, [](void*) {
   }
   #endif
 
-  if (shouldEnableWifiRadio()) {
-    if (!stopStation()) {
+#if defined(DISPLAY_TYPE_ESPNOW)
+  // Keep Wi-Fi running for ESP-NOW while Ethernet is active.
+  if (networkSettings.type != NetworkMode::ETH) {
+#endif
+
+    if (shouldEnableWifiRadio()) {
+      if (!stopStation()) {
+        networkRecoveryRequested.store(true);
+      }
+
+    } else if (!resetWifi()) {
       networkRecoveryRequested.store(true);
     }
 
-  } else if (!resetWifi()) {
-    networkRecoveryRequested.store(true);
+#if defined(DISPLAY_TYPE_ESPNOW)
   }
+#endif
 });
 
 static Task networkTask("Network", [](void*) {
@@ -1203,6 +1233,10 @@ static Task networkTask("Network", [](void*) {
   if (recoveryPending || networkRecoveryRequested.load() || networkEventsOverflowed.load()) {
     return;
   }
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+  espnow_init_hook();
+#endif
 
   updateRssi();
   updateNetworkServices();
@@ -1293,10 +1327,6 @@ void initNetwork() {
   WiFi.persistent(false);
   WiFi.STA.setAutoReconnect(false);
   Network.setHostname(networkSettings.hostname);
-
-#if defined(DISPLAY_TYPE_ESPNOW)
-  espnow_init_hook();
-#endif
 
   systemTaskManager.addTask(reconnectTask);
   systemTaskManager.addTask(networkTask.setInterval(100));

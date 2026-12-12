@@ -3,55 +3,71 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
+#include <MycilaTaskManager.h>
 
-#if defined(ARDUINO_ARCH_ESP32)
-  #include <ESP32Scheduler.h>
-#else
-  #error Wrong board. Supported boards: esp32
+#if !defined(ARDUINO_ARCH_ESP32)
+  #error Wrong board. Supported boards: ESP32
 #endif
 
-#include <Task.h>
-#include <LeanTask.h>
-#include "DisplayTaskLocal.h"
-#include "EspnowTaskLocal.h"
+#include "displayLocal.h"
+#include "espnowLocal.h"
 
-DisplayTask* tDisplay = nullptr;
-EspnowTask* tEspnow = nullptr;
+// Task managers
+Mycila::TaskManager displayTaskManager("Display");
+Mycila::TaskManager espnowTaskManager("Espnow");
 
-void setup() {
-  Serial.begin(115200);
-  delay(500);
-  Serial.println("\n--- ESP32-S3 initializing ---");
+void setup()
+{
+    Serial.begin(115200);
+    delay(500);
+    Serial.println("\n--- ESP32-S3 initializing ---");
 
-  // Display init
-  Serial.println("Display init.");
-  auto display_init_result = display_init();
+    // Display hardware initialization
+    Serial.println("Display init.");
+    const auto display_init_result = display_init();
 
-  //
-  // Make tasks
-  if (display_init_result == DisplayInitResult::OK) {
-    Serial.println("Display Task ready to start.");
-    tDisplay = new DisplayTask(true, DISPLAYTASK_INTERVAL);
-    Scheduler.start(tDisplay);
+    if (display_init_result != DisplayInitResult::OK)
+    {
+        Serial.print("Display initialization failed, reason = ");
+        Serial.println(displayInitResultToString(display_init_result));
+        return;
+    }
+
+    // Display initialization
+    Serial.println("Display Task init.");
+    initDisplay();
+
+    // ESP-NOW initialization
+    Serial.println("Esp-now init.");
+    initEspnow();
+
+    // Display task
+    displayTaskManager.newTask("Display", [](void*) {displayLoop();}).setInterval(DISPLAYTASK_INTERVAL);
+
+    // ESP-NOW task
+    espnowTaskManager.newTask("Espnow", [](void*) {espnowLoop();}).setInterval(50);
+
+    // Start Display task manager on CPU0
+    if (!displayTaskManager.asyncStart(4096, 5, 0, 10, false))
+    {
+        Serial.println("Failed to start Display task manager!");
+        abort();
+    }
+
     Serial.println("Display Task started.");
 
-    Serial.println("Esp-Now Task ready to start.");
-    tEspnow = new EspnowTask(true, 50);
-    Scheduler.start(tEspnow);
-    Serial.println("Esp-Now Task started.");
+    // Start ESP-NOW task manager on CPU1
+    if (!espnowTaskManager.asyncStart(4096, 3, 1, 10, false))
+    {
+        Serial.println("Failed to start Esp-now task manager!");
+        abort();
+    }
 
-    Scheduler.begin();
-    Serial.println("Scheduler begin.");
-  } else {
-    Serial.print("Display initialization failed, reason = ");
-    Serial.println(displayInitResultToString(display_init_result));
-  }
-
-  Serial.println("--- ESP32-S3 initialized ---\n");
+    Serial.println("Esp-now Task started.");
+    Serial.println("--- ESP32-S3 initialized ---\n");
 }
 
-void loop() {
-#if defined(ARDUINO_ARCH_ESP32)
-  vTaskDelete(NULL);
-#endif
+void loop()
+{
+    vTaskDelete(NULL);
 }

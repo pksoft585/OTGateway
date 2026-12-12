@@ -3758,12 +3758,12 @@ SettingResult fromJson(const JsonVariantConst src, Sensors::Settings& dst) {
       }
 
 #if defined(DISPLAY_TEMP_AHT20)
-    } else if (dst.type = Sensors::Type::AHT20) {
+    } else if (dst.type == Sensors::Type::AHT20) {
         result.accepted = true;
 #endif
 
 #if defined(DISPLAY_TEMP_ESPNOW)
-    } else if (dst.type != Sensors::Type::ESPNOW) {
+    } else if (dst.type == Sensors::Type::ESPNOW) {
         result.accepted = true;
 #endif
 

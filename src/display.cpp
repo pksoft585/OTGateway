@@ -810,11 +810,6 @@ void displayLoop()
 {
     uint32_t current_time = millis();
 
-    if (vars.states.restarting || vars.states.upgrading)
-    {
-        return;
-    }
-
 #if defined(TOUCH_TYPE_GT911)
     touch.dev->read();
     touch.pressed = touch.dev->isTouched;
@@ -848,7 +843,6 @@ void displayLoop()
     {
         if (!display.on)
         {
-            setActivePriority();
             if (currentPage == DisplayPage::DISP)
             {
                 currentPage = DisplayPage::HEATING;
@@ -882,7 +876,7 @@ void displayLoop()
         display.last_save = current_time;
         if (display.to_save)
         {
-            fsSettings.update();
+            requestSaveSettings();
             display.to_save = false;
         }
     }
@@ -898,7 +892,6 @@ void displayLoop()
         if (display.on && (current_time - display.last_touch > settings.display.timeout_ms))
         {
             displayOff();
-            setSleepPriority();
         }
     }
 

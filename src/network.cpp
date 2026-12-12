@@ -434,8 +434,6 @@ static void stopAccessPoint() {
   stopMdns();
 
 #if defined(DISPLAY_TYPE_ESPNOW)
-  extern void espnow_deinit_hook();
-  extern void espnow_reinit_hook(uint8_t channel);
   espnow_deinit_hook();
 #endif
 
@@ -464,8 +462,6 @@ static void startAccessPoint() {
   setNetworkState(NetworkMode::AP, NetworkState::AP_STARTING);
 
 #if defined(DISPLAY_TYPE_ESPNOW)
-  extern void espnow_deinit_hook();
-  extern void espnow_reinit_hook(uint8_t channel);
   espnow_deinit_hook();
 #endif
 
@@ -533,6 +529,11 @@ static bool stopStation() {
   const bool wasStarted = WiFi.STA.started();
   // mDNS keeps netif pointers; release them before the driver destroys STA.
   stopMdns();
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+  espnow_deinit_hook();
+#endif
+
   if (!WiFi.STA.end()) {
     ESP_LOGW(L_NETWORK, "Failed stop STA, reset WiFi requested");
     return false;
@@ -748,16 +749,7 @@ static void updateConnection() {
     if (!connectionPending) {
       setNetworkState(NetworkMode::STA, NetworkState::NETWORK_TIMEOUT);
       ESP_LOGW(L_NETWORK, "Failed start connection");
-
-#if defined(DISPLAY_TYPE_ESPNOW)
-    } else {
-          extern void espnow_reinit_hook(uint8_t channel);
-          espnow_reinit_hook(WiFi.channel());
     }
-#else
-    }          
-#endif
-
   }
 }
 
@@ -910,6 +902,10 @@ static void processNetworkEvent(const PendingNetworkEvent& pending) {
       if (!shouldEnableWifiRadio()) {
         return;
       }
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+      espnow_reinit_hook(WiFi.channel());
+#endif
 
       // Association alone does not confirm a usable IP address.
       staAssociated = true;
@@ -1294,6 +1290,10 @@ void initNetwork() {
   WiFi.persistent(false);
   WiFi.STA.setAutoReconnect(false);
   Network.setHostname(networkSettings.hostname);
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+  espnow_init_hook();
+#endif
 
   systemTaskManager.addTask(reconnectTask);
   systemTaskManager.addTask(networkTask.setInterval(100));

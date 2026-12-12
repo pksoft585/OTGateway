@@ -967,6 +967,7 @@ static void processNetworkEvent(const PendingNetworkEvent& pending) {
 #if defined(DISPLAY_TYPE_ESPNOW)
     const uint8_t channel = WiFi.channel();
     if (channel > 0) {
+      espnow_deinit_hook();
       espnow_reinit_hook(channel);
     }
 #endif

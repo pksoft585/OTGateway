@@ -235,37 +235,35 @@ bool init_esp_now()
     return true;
 }
 
-// NetworkUtils hooks
-namespace NetworkUtils {
-    void espnow_init_hook()
+// Espnow hooks
+void espnow_init_hook()
+{
+    if (espnow.initialized) return;
+
+    WiFi.mode(WIFI_STA);
+    esp_wifi_set_country_code("EU", true);
+    if (!WiFi.STA.started()) return;
+
+    ESP_LOGI(L_DISPLAY, "Esp-now: WiFi ready (Ethernet)");
+    init_esp_now();
+}
+
+void espnow_deinit_hook()
+{
+    if (espnow.initialized)
     {
-        if (espnow.initialized) return;
-
-        WiFi.mode(WIFI_STA);
-        esp_wifi_set_country_code("EU", true);
-        if (!WiFi.STA.started()) return;
-
-        ESP_LOGI(L_DISPLAY, "Esp-now: WiFi ready (Ethernet)");
-        init_esp_now();
+        esp_now_register_recv_cb(NULL);
+        esp_now_deinit();
+        espnow.initialized = false;
+        espnow.paired = false;
+        ESP_LOGI(L_DISPLAY, "Esp-now: Deinitialized due to Wi-Fi mode change");
     }
+}
 
-    void espnow_deinit_hook()
-    {
-        if (espnow.initialized)
-        {
-            esp_now_register_recv_cb(NULL);
-            esp_now_deinit();
-            espnow.initialized = false;
-            espnow.paired = false;
-            ESP_LOGI(L_DISPLAY, "Esp-now: Deinitialized due to Wi-Fi mode change");
-        }
-    }
-
-    void espnow_reinit_hook(uint8_t channel)
-    {
-        thermostatChannel = channel;
-        init_esp_now();
-    }
+void espnow_reinit_hook(uint8_t channel)
+{
+    thermostatChannel = channel;
+    init_esp_now();
 }
 
 // Data mining

@@ -18,6 +18,13 @@
 #include <cstdlib>
 #include <vector>
 
+// Espnow hooks
+#if defined(DISPLAY_TYPE_ESPNOW)
+  void espnow_init_hook();
+  void espnow_deinit_hook();
+  void espnow_reinit_hook(uint8_t channel);
+#endif
+
 // Requests and state shared with other workers.
 static std::atomic<bool> reconnectRequested{false};
 static std::atomic<bool> staStarted{false};
@@ -425,11 +432,25 @@ static void configureWifiRadio() {
 
 static void stopAccessPoint() {
   stopMdns();
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+  extern void espnow_deinit_hook();
+  extern void espnow_reinit_hook(uint8_t channel);
+  espnow_deinit_hook();
+#endif
+
   if (!WiFi.AP.end()) {
     ESP_LOGE(L_NETWORK, "Failed stop AP, reset WiFi requested");
     networkRecoveryRequested.store(true);
     return;
   }
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+  wifi_mode_t mode;
+  if (esp_wifi_get_mode(&mode) == ESP_OK && mode != WIFI_MODE_NULL) {
+    espnow_reinit_hook(WiFi.channel());
+  }
+#endif
 
   postInterfaceStopped(ARDUINO_EVENT_WIFI_AP_STOP);
 }
@@ -441,6 +462,12 @@ static void startAccessPoint() {
 
   lastApAttempt = millis();
   setNetworkState(NetworkMode::AP, NetworkState::AP_STARTING);
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+  extern void espnow_deinit_hook();
+  extern void espnow_reinit_hook(uint8_t channel);
+  espnow_deinit_hook();
+#endif
 
   // Keep STA available for scans and retries while the fallback AP is running.
   WiFi.STA.begin();
@@ -465,7 +492,14 @@ static void startAccessPoint() {
     setNetworkState(NetworkMode::AP, NetworkState::NETWORK_DISABLED);
     ESP_LOGE(L_NETWORK, "Failed configure AP");
     return;
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+  } else {
+      espnow_reinit_hook(networkSettings.wifi.ap.channel);
+  }    
+#else      
   }
+#endif
 
   WiFi.scanNetworks(true, true, true);
 }
@@ -714,7 +748,16 @@ static void updateConnection() {
     if (!connectionPending) {
       setNetworkState(NetworkMode::STA, NetworkState::NETWORK_TIMEOUT);
       ESP_LOGW(L_NETWORK, "Failed start connection");
+
+#if defined(DISPLAY_TYPE_ESPNOW)
+    } else {
+          extern void espnow_reinit_hook(uint8_t channel);
+          espnow_reinit_hook(WiFi.channel());
     }
+#else
+    }          
+#endif
+
   }
 }
 

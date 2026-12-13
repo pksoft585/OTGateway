@@ -45,7 +45,7 @@ void setup()
     espnowTaskManager.newTask("Espnow", [](void*) {espnowLoop();}).setInterval(50);
 
     // Start Display task manager on CPU0
-    if (!displayTaskManager.asyncStart(4096, 5, 0, 10, false))
+    if (!displayTaskManager.asyncStart(8192, 5, 0, 10, false))
     {
         Serial.println("Failed to start Display task manager!");
         abort();

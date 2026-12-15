@@ -3,6 +3,7 @@
 #include <lvgl.h>
 #include <Arduino_GFX_Library.h>
 #include <Wire.h>
+#include "macros.h"
 #include "dt_init.h"
 
 #if defined(DISPLAY_TYPE_DIYLESS3)
@@ -343,8 +344,8 @@ void SplashScreen()
 {
     lv_obj_t *scr = lv_screen_active();
 
-    lv_obj_set_style_bg_color( scr, lv_color_black(), LV_PART_MAIN);
-    lv_obj_set_style_bg_opa( scr, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_bg_color(scr, lv_color_black(), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_scrollable(scr, false);
     lv_obj_set_scroll_on_focus(scr, false);
     lv_obj_set_scrollbar_mode(scr, LV_SCROLLBAR_MODE_OFF);
@@ -352,15 +353,18 @@ void SplashScreen()
     lv_obj_t *img = lv_image_create(scr);
     lv_image_set_src(img, &ot_icon_boot);
     lv_obj_align(img, LV_ALIGN_CENTER, 0, -40);
-    lv_obj_set_scrollable(img, false);
-    lv_obj_set_scroll_on_focus(img, false);
-    lv_obj_set_scrollbar_mode(img, LV_SCROLLBAR_MODE_OFF);
 
     lv_obj_t *label = lv_label_create(scr);
     lv_label_set_text(label, "OTGateway");
     lv_obj_set_style_text_color(label, lv_color_white(), LV_PART_MAIN);
     lv_obj_set_style_text_font(label, &lv_font_montserrat_36, LV_PART_MAIN);
     lv_obj_align_to(label, img, LV_ALIGN_OUT_BOTTOM_MID, 0, 20);
+
+    lv_obj_t *version = lv_label_create(scr);
+    lv_label_set_text_fmt(version, "fw: %s", BUILD_VERSION);
+    lv_obj_set_style_text_color(version, lv_color_white(), LV_PART_MAIN);
+    lv_obj_set_style_text_font(version, &lv_font_montserrat_18, LV_PART_MAIN);
+    lv_obj_align_to(version, label, LV_ALIGN_OUT_BOTTOM_MID, 0, 5);
 
     lv_obj_update_layout(scr);
 }

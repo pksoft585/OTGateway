@@ -125,6 +125,7 @@ jobs:
             exit 1
           fi
           sed -i -E "s/^custom_version[[:blank:]]*=.*/custom_version = $version/" platformio.ini
+          sed -i -E "s/^custom_build_version[[:blank:]]*=.*/custom_build_version = $version/" platformio.ini
           echo "RELEASE_VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Full clean

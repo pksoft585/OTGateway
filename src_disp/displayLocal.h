@@ -129,6 +129,10 @@ static void display_timeout_cb(lv_event_t *e)
 // Callback - ARC
 static void arc_released_cb(lv_event_t *e)
 {
+#if defined(DISPLAY_REMOTE)
+    if (displayGrayscaleMode) return;
+#endif
+
     if (lv_event_get_indev(e) == NULL) return;
 
     lv_obj_t *arc = (lv_obj_t *)lv_event_get_target(e);
@@ -448,7 +452,11 @@ void displayLoop()
 
     if (display.timeout_ms != 0)
     {
+#if defined(DISPLAY_REMOTE)
+        if (!displayGrayscaleMode && display.on && (current_time - display.last_touch > display.timeout_ms))
+#else
         if (display.on && (current_time - display.last_touch > display.timeout_ms))
+#endif
         {
             displayOff();
         }

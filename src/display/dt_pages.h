@@ -1,7 +1,7 @@
 #pragma once
 
 #include <stdint.h>
-#include "display/dt_local.h"
+#include "dt_local.h"
 
 // DiplayPage enum
 enum class DisplayPage : uint8_t

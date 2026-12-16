@@ -52,9 +52,9 @@ static const char *const display_text_en[] =
     "Brightness",
     "Timeout",
     "Connecting...",
-    "Channel: "
-    "Update"
-    "Wi-Fi"
+    "Channel: ",
+    "Update",
+    "Wi-Fi",
     "EN",
     "CN",
     "IT",
@@ -76,9 +76,9 @@ static const char *const display_text_cn[] =
     "亮度",
     "超时",
     "正在连接...",
-    "频道："
-    "更新"
-    "Wi-Fi"
+    "频道：",
+    "更新",
+    "Wi-Fi",
     "EN",
     "CN",
     "IT",
@@ -100,9 +100,9 @@ static const char *const display_text_it[] =
     "Luminosità",
     "Spegnimento",
     "Connessione...",
-    "Canale: "
-    "Aggiornamento"
-    "Wi-Fi"
+    "Canale: ",
+    "Aggiornamento",
+    "Wi-Fi",
     "EN",
     "CN",
     "IT",
@@ -124,9 +124,9 @@ static const char *const display_text_nl[] =
     "Helderheid",
     "Time-out",
     "Verbinden...",
-    "Kanaal: "
-    "Update"
-    "Wi-Fi"
+    "Kanaal: ",
+    "Update",
+    "Wi-Fi",
     "EN",
     "CN",
     "IT",
@@ -148,9 +148,9 @@ static const char *const display_text_ru[] =
     "Яркость",
     "Таймаут",
     "Подключение...",
-    "Канал: "
-    "Обновление"
-    "Wi-Fi"
+    "Канал: ",
+    "Обновление",
+    "Wi-Fi",
     "EN",
     "CN",
     "IT",
@@ -172,9 +172,9 @@ static const char *const display_text_sk[] =
     "Jas",
     "Aktívny",
     "Pripájanie...",
-    "Kanál: "
-    "Aktualizácia"
-    "Wi-Fi"
+    "Kanál: ",
+    "Aktualizácia",
+    "Wi-Fi",
     "EN",
     "CN",
     "IT",
@@ -196,9 +196,9 @@ static const char *const display_text_cz[] =
     "Jas",
     "Aktivní",
     "Připojování...",
-    "Kanál: "
-    "Aktualizace"
-    "Wi-Fi"
+    "Kanál: ",
+    "Aktualizace",
+    "Wi-Fi",
     "EN",
     "CN",
     "IT",

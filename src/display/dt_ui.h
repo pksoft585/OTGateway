@@ -1,6 +1,7 @@
 #pragma once
 
 #include <lvgl.h>
+#include <cstdio>
 #include "dt_local.h"
 #include "dt_pages.h"
 
@@ -10,6 +11,11 @@
 
 #if defined(DISPLAY_TYPE_GUITION)
 #include "dt_guition.h"
+#endif
+
+#if defined(DISPLAY_REMOTE)
+extern volatile bool displayGrayscaleMode;
+extern uint8_t current_scan_channel;
 #endif
 
 // LVGL Fonts
@@ -438,6 +444,13 @@ extern const char* temperatureUnit;
 // Render Page layout
 void renderPage(DisplayPage page)
 {
+#if defined(DISPLAY_REMOTE)
+    if (displayGrayscaleMode)
+    {
+        page = DisplayPage::HEATING;
+    }
+#endif
+
     currentPage = page;
 
     const PageLayout& layout = PAGE_LAYOUTS[pageIndex(page)];
@@ -472,9 +485,19 @@ void renderPage(DisplayPage page)
     // ---- ACTION ----
     if (layout.flags & PF_ACTION)
     {
-        lv_label_set_text(ui.action, tr(g_last.common.language, layout.actionText));
+#if defined(DISPLAY_REMOTE)
+        if (displayGrayscaleMode)
+        {
+            lv_label_set_text(ui.action, tr(g_last.common.language, DisplayText::CONNECTING));
+            setVisible(ui.action, true);
+        }
+        else
+#endif
+        {
+            lv_label_set_text(ui.action, tr(g_last.common.language, layout.actionText));
+            setVisible(ui.action, vals.active);
+        }
         lv_obj_set_style_text_color(ui.action, layout.color, 0);
-        setVisible(ui.action, vals.active);
     }
 
     // ---- SETPOINT ----
@@ -502,26 +525,36 @@ void renderPage(DisplayPage page)
     // ---- CURRENT ----
     if (layout.flags & PF_CURRENT)
     {
-        switch (page)
+#if defined(DISPLAY_REMOTE)
+        if (displayGrayscaleMode)
         {
-            case DisplayPage::HEATING:
-            case DisplayPage::DHW:
-            {
-                lv_obj_set_style_text_font(ui.current, &lv_font_montserrat_36, 0);
-                lv_label_set_text_fmt(ui.current, "%d.%d%s", vals.currentValue / 10, abs(vals.currentValue % 10), temperatureUnit);
-                break;
-            }
-
-            case DisplayPage::DISP:
-            {
-                lv_obj_set_style_text_font(ui.current, &lv_font_montserrat_24_ext, 0);
-                lv_label_set_text_fmt(ui.current, "%s: %ds", tr(g_last.common.language, DisplayText::TIMEOUT), vals.currentValue);
-                break;
-            }
-
-            default:
-                break;
+            lv_obj_set_style_text_font(ui.current, &lv_font_montserrat_24_ext, 0);
+            lv_label_set_text_fmt(ui.current, "%s%d", tr(g_last.common.language, DisplayText::CHANNEL), current_scan_channel);
         }
+        else
+#endif
+        {
+            switch (page)
+            {
+                case DisplayPage::HEATING:
+                case DisplayPage::DHW:
+                {
+                    lv_obj_set_style_text_font(ui.current, &lv_font_montserrat_36, 0);
+                    lv_label_set_text_fmt(ui.current, "%d.%d%s", vals.currentValue / 10, abs(vals.currentValue % 10), temperatureUnit);
+                    break;
+                }
+
+                case DisplayPage::DISP:
+                {
+                    lv_obj_set_style_text_font(ui.current, &lv_font_montserrat_24_ext, 0);
+                    lv_label_set_text_fmt(ui.current, "%s: %ds", tr(g_last.common.language, DisplayText::TIMEOUT), vals.currentValue);
+                    break;
+                }
+
+                default:
+                    break;
+            }
+        }    
         lv_obj_set_style_text_color(ui.current, layout.color, 0);
     }
 
@@ -569,11 +602,49 @@ void renderPage(DisplayPage page)
         lv_slider_set_value(ui.slider, vals.currentValue, LV_ANIM_OFF);
         lv_obj_set_style_bg_color(ui.slider, layout.color, LV_PART_INDICATOR);
     }
+
+#if defined(DISPLAY_REMOTE)
+    if (displayGrayscaleMode)
+    {
+        setVisible(ui.setpoint, false);
+        lv_obj_add_state(ui.btn_prev, LV_STATE_DISABLED);
+        lv_obj_add_state(ui.btn_next, LV_STATE_DISABLED);
+        lv_obj_add_state(ui.btn_main1, LV_STATE_DISABLED);
+        lv_obj_add_state(ui.btn_main2, LV_STATE_DISABLED);
+        lv_obj_add_state(ui.arc, LV_STATE_DISABLED);
+    }
+    else
+    {
+        lv_obj_clear_state(ui.btn_prev, LV_STATE_DISABLED);
+        lv_obj_clear_state(ui.btn_next, LV_STATE_DISABLED);
+        lv_obj_clear_state(ui.btn_main1, LV_STATE_DISABLED);
+        lv_obj_clear_state(ui.btn_main2, LV_STATE_DISABLED);
+        lv_obj_clear_state(ui.arc, LV_STATE_DISABLED);
+    }
+#endif
 }
 
 // UI Update
 void updateUI()
 {
+#if defined(DISPLAY_REMOTE)
+    static bool lastDisconnected = false;
+    static uint8_t lastScanChannel = 0;
+
+    if (lastDisconnected != displayGrayscaleMode)
+    {
+        lastDisconnected = displayGrayscaleMode;
+        lastScanChannel = 0;
+        renderPage(DisplayPage::HEATING);
+    }
+
+    if (displayGrayscaleMode && lastScanChannel != current_scan_channel)
+    {
+        lastScanChannel = current_scan_channel;
+        lv_label_set_text_fmt(ui.current, "%s%d", tr(g_last.common.language, DisplayText::CHANNEL), current_scan_channel);
+    }
+#endif
+
     const uint8_t idx = pageIndex(currentPage);
 
     PageValues& vals = g_pages[idx];
@@ -688,49 +759,54 @@ void updateUI()
         }
     }
 
-    // ---- CURRENT ----
-    if (last.currentValue != vals.currentValue)
+#if defined(DISPLAY_REMOTE)
+    if (!displayGrayscaleMode)
+#endif
     {
-        last.currentValue = vals.currentValue;
-        switch (currentPage)
+        // ---- CURRENT ----
+        if (last.currentValue != vals.currentValue)
         {
-            // DISPLAY
-            case DisplayPage::DISP:
+            last.currentValue = vals.currentValue;
+            switch (currentPage)
             {
-                lv_slider_set_value(ui.slider, last.currentValue, LV_ANIM_OFF);
-                lv_label_set_text_fmt(ui.current, "%s: %ds", tr(g_last.common.language, DisplayText::TIMEOUT), last.currentValue);
-                break;
-            }
+                // DISPLAY
+                case DisplayPage::DISP:
+                {
+                    lv_slider_set_value(ui.slider, last.currentValue, LV_ANIM_OFF);
+                    lv_label_set_text_fmt(ui.current, "%s: %ds", tr(g_last.common.language, DisplayText::TIMEOUT), last.currentValue);
+                    break;
+                }
 
-            // HEATING, DHW TEMP
-            default:
+                // HEATING, DHW TEMP
+                default:
+                {
+                    lv_label_set_text_fmt(ui.current, "%d.%d%s", last.currentValue / 10, abs(last.currentValue % 10),  temperatureUnit);
+                    break;
+                }
+            }
+        }
+
+        // ---- ACTION ----
+        if (last.active != vals.active)
+        {
+            last.active = vals.active;
+            setVisible(ui.action, last.active);
+        }
+
+        // ---- ENABLED ----
+        if (last.enabled != vals.enabled)
+        {
+            last.enabled = vals.enabled;
+            if (last.enabled)
             {
-                lv_label_set_text_fmt(ui.current, "%d.%d%s", last.currentValue / 10, abs(last.currentValue % 10),  temperatureUnit);
-                break;
+                lv_obj_add_state(ui.btn_main1, LV_STATE_CHECKED);
+            }
+            else
+            {
+                lv_obj_clear_state(ui.btn_main1, LV_STATE_CHECKED);
             }
         }
-    }
-
-    // ---- ACTION ----
-    if (last.active != vals.active)
-    {
-        last.active = vals.active;
-        setVisible(ui.action, last.active);
-    }
-
-    // ---- ENABLED ----
-    if (last.enabled != vals.enabled)
-    {
-        last.enabled = vals.enabled;
-        if (last.enabled)
-        {
-            lv_obj_add_state(ui.btn_main1, LV_STATE_CHECKED);
-        }
-        else
-        {
-            lv_obj_clear_state(ui.btn_main1, LV_STATE_CHECKED);
-        }
-    }
+    }    
 
     // ---- TURBO ----
     if (last.turbo != vals.turbo)
@@ -750,12 +826,20 @@ void updateUI()
 // Callbacks - Page navigation
 static void page_prev_cb(lv_event_t *e)
 {
+#if defined(DISPLAY_REMOTE)
+    if (displayGrayscaleMode) return;
+#endif
+
     const PageLayout& layout = PAGE_LAYOUTS[pageIndex(currentPage)];
     renderPage(layout.prevPage);
 }
 
 static void page_next_cb(lv_event_t *e)
 {
+#if defined(DISPLAY_REMOTE)
+    if (displayGrayscaleMode) return;
+#endif
+
     const PageLayout& layout = PAGE_LAYOUTS[pageIndex(currentPage)];
     renderPage(layout.nextPage);
 }
@@ -763,6 +847,10 @@ static void page_next_cb(lv_event_t *e)
 // Callback - ARC
 static void arc_value_changed_cb(lv_event_t *e)
 {
+#if defined(DISPLAY_REMOTE)
+    if (displayGrayscaleMode) return;
+#endif
+
     lv_obj_t *arc = (lv_obj_t *)lv_event_get_target(e);
     int value = lv_arc_get_value(arc);
 
@@ -804,6 +892,10 @@ static void arc_value_changed_cb(lv_event_t *e)
 // Callbacks - Main buttons
 static void btn_main1_cb(lv_event_t *e)
 {
+#if defined(DISPLAY_REMOTE)
+    if (displayGrayscaleMode) return;
+#endif
+
     const PageLayout& layout = PAGE_LAYOUTS[pageIndex(currentPage)];
     if (layout.btnMain1Callback)
     {
@@ -813,6 +905,10 @@ static void btn_main1_cb(lv_event_t *e)
 
 static void btn_main2_cb(lv_event_t *e)
 {
+#if defined(DISPLAY_REMOTE)
+    if (displayGrayscaleMode) return;
+#endif
+
     const PageLayout& layout = PAGE_LAYOUTS[pageIndex(currentPage)];
     if (layout.btnMain2Callback)
     {

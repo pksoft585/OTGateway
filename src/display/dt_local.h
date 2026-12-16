@@ -26,6 +26,10 @@ enum class DisplayText
     DHW_ACTION,
     BRIGHTNESS,
     TIMEOUT,
+    CONNECTING,
+    CHANNEL,
+    UPDATE,
+    AP,
     EN,
     CN,
     IT,
@@ -47,6 +51,10 @@ static const char *const display_text_en[] =
     "heating",
     "Brightness",
     "Timeout",
+    "Connecting...",
+    "Channel: "
+    "Update"
+    "Wi-Fi"
     "EN",
     "CN",
     "IT",
@@ -67,6 +75,10 @@ static const char *const display_text_cn[] =
     "加热中",
     "亮度",
     "超时",
+    "正在连接...",
+    "频道："
+    "更新"
+    "Wi-Fi"
     "EN",
     "CN",
     "IT",
@@ -87,6 +99,10 @@ static const char *const display_text_it[] =
     "riscaldamento",
     "Luminosità",
     "Spegnimento",
+    "Connessione...",
+    "Canale: "
+    "Aggiornamento"
+    "Wi-Fi"
     "EN",
     "CN",
     "IT",
@@ -107,6 +123,10 @@ static const char *const display_text_nl[] =
     "verwarming",
     "Helderheid",
     "Time-out",
+    "Verbinden...",
+    "Kanaal: "
+    "Update"
+    "Wi-Fi"
     "EN",
     "CN",
     "IT",
@@ -127,6 +147,10 @@ static const char *const display_text_ru[] =
     "гвс",
     "Яркость",
     "Таймаут",
+    "Подключение...",
+    "Канал: "
+    "Обновление"
+    "Wi-Fi"
     "EN",
     "CN",
     "IT",
@@ -147,6 +171,10 @@ static const char *const display_text_sk[] =
     "ohrev",
     "Jas",
     "Aktívny",
+    "Pripájanie...",
+    "Kanál: "
+    "Aktualizácia"
+    "Wi-Fi"
     "EN",
     "CN",
     "IT",
@@ -167,6 +195,10 @@ static const char *const display_text_cz[] =
     "ohřev",
     "Jas",
     "Aktivní",
+    "Připojování...",
+    "Kanál: "
+    "Aktualizace"
+    "Wi-Fi"
     "EN",
     "CN",
     "IT",

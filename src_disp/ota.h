@@ -5,8 +5,9 @@
 #include <cstring>
 #include <WiFi.h>
 #include <esp_wifi.h>
-#include <Update.h>
 #include <ESPAsyncWebServer.h>
+#include <Update.h>
+#include "../lib/WebServerHandlers/UpgradeHandler.h"
 
 #include "ota_page.h"
 
@@ -21,12 +22,7 @@ static std::atomic_bool otaStartRequested{false};
 static std::atomic_bool otaRestartRequested{false};
 static std::atomic<uint32_t> otaRestartAt{0};
 
-// Upload state
-static bool otaUploadError = false;
-static bool otaUploadFinished = false;
-static bool otaUploadStarted = false;
-
-// OTA DisplayMode
+// OTA displayMode
 static std::atomic_bool otaDisplayMode{false};
 
 // Schedule device restart
@@ -45,84 +41,7 @@ inline void handleOtaRoot(AsyncWebServerRequest *request)
     request->send(200, "text/html; charset=utf-8", html);
 }
 
-// OTA upload handler
-inline void handleOtaUpload(
-    AsyncWebServerRequest *request,
-    String filename,
-    size_t index,
-    uint8_t *data,
-    size_t len,
-    bool final)
-{
-    if (index == 0)
-    {
-        otaUploadError = false;
-        otaUploadFinished = false;
-        otaUploadStarted = false;
-
-        Serial.printf("OTA: Upload started: %s\n", filename.c_str());
-
-        if (!filename.endsWith(".bin"))
-        {
-            Serial.println("OTA: Invalid file extension");
-            otaUploadError = true;
-            return;
-        }
-
-        if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH))
-        {
-            Serial.printf("OTA: Update.begin failed: %s\n", Update.errorString());
-            otaUploadError = true;
-            return;
-        }
-
-        otaUploadStarted = true;
-    }
-
-    if (otaUploadError || !otaUploadStarted)
-    {
-        return;
-    }
-
-    if (len > 0)
-    {
-
-        Serial.printf("OTA: Flash write START, index=%u, len=%u\n", (unsigned)index, (unsigned)len);
-
-        const size_t written = Update.write(data, len);
-
-        Serial.printf("OTA: Flash write END, written=%u\n", (unsigned)written);
-
-        if (written != len)
-        {
-            Serial.printf("OTA: Write failed: %s\n", Update.errorString());
-            otaUploadError = true;
-        }
-    }
-
-    if (final)
-    {
-        if (!otaUploadError && Update.end(true))
-        {
-            Serial.printf("OTA: Upload finished, size: %u bytes\n", static_cast<unsigned int>(index + len));
-            otaUploadFinished = true;
-        }
-        else
-        {
-            if (!otaUploadError)
-            {
-                Serial.printf("OTA: Update failed: %s\n", Update.errorString());
-            }
-
-            Update.abort();
-            otaUploadError = true;
-        }
-
-        otaUploadStarted = false;
-    }
-}
-
-// OTA HTTP routes
+// OTA server init
 inline void initOtaServer()
 {
     otaServer.on("/", HTTP_GET, [](AsyncWebServerRequest *request)
@@ -130,29 +49,43 @@ inline void initOtaServer()
         handleOtaRoot(request);
     });
 
-    otaServer.on("/update", HTTP_POST,
-        [](AsyncWebServerRequest *request)
-        {
-            if (otaUploadFinished && !otaUploadError)
+    auto *upgradeHandler = (new UpgradeHandler("/update"))
+        ->setAfterUpgradeCallback(
+            [](AsyncWebServerRequest *request,
+               const UpgradeHandler::UpgradeResult& fwResult,
+               const UpgradeHandler::UpgradeResult& fsResult)
             {
-                request->send(200, "text/plain", "OK");
-                scheduleOtaRestart();
+                if (fwResult.status == UpgradeHandler::UpgradeStatus::SUCCESS)
+                {
+                    if (request)
+                    {
+                        request->send(200, "text/plain", "OK");
+                    }
+
+                    Serial.println("OTA: Firmware update successful");
+                    scheduleOtaRestart();
+                }
+                else
+                {
+                    Serial.printf("OTA: Firmware update failed, status=%u, error=%s\n", static_cast<unsigned>(fwResult.status), fwResult.error.c_str());
+
+                    if (request)
+                    {
+                        String message = "Firmware update failed";
+
+                        if (fwResult.error.length())
+                        {
+                            message += ": ";
+                            message += fwResult.error;
+                        }
+
+                        request->send(500, "text/plain", message);
+                    }
+                }
             }
-            else
-            {
-                request->send(500, "text/plain", "Firmware update failed");
-            }
-        },
-        [](AsyncWebServerRequest *request,
-           String filename,
-           size_t index,
-           uint8_t *data,
-           size_t len,
-           bool final)
-        {
-            handleOtaUpload(request, filename, index, data, len, final);
-        }
-    );
+        );
+
+    otaServer.addHandler(upgradeHandler);
 
     otaServer.on("/exit", HTTP_GET, [](AsyncWebServerRequest *request)
     {

@@ -8,7 +8,7 @@ static const char OTA_PAGE[] PROGMEM = R"rawliteral(
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OTGateway Update</title>
+<title>OTG Display Update</title>
 
 <style>
 * {
@@ -267,6 +267,8 @@ function setLanguage(language) {
     languageSelect.value = language;
     document.documentElement.lang = language.toLowerCase();
 
+    document.title = translations[language].title;
+
     document.querySelectorAll("[data-i18n]").forEach(element => {
         const key = element.dataset.i18n;
         element.textContent = translations[language][key];
@@ -331,7 +333,8 @@ form.addEventListener("submit", async event => {
     statusText.textContent = "";
 
     const data = new FormData();
-    data.append("firmware", file, file.name);
+    data.append("fw_size", file.size);
+    data.append("fw", file, file.name);
 
     try {
         const response = await fetch("/update", {

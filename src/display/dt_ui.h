@@ -18,6 +18,11 @@ extern volatile bool displayGrayscaleMode;
 extern uint8_t current_scan_channel;
 #endif
 
+#if defined(DISPLAY_REMOTE)
+#include "ota.h"
+#include <esp_system.h>
+#endif
+
 // LVGL Fonts
 LV_FONT_DECLARE(mdi_24);
 LV_FONT_DECLARE(lv_font_chinese_20);
@@ -99,6 +104,10 @@ static void arc_value_changed_cb(lv_event_t *e);
 static void arc_released_cb(lv_event_t *e);
 static void btn_main1_cb(lv_event_t *e);
 static void btn_main2_cb(lv_event_t *e);
+#if defined(DISPLAY_REMOTE)
+static void ota_long_pressed_cb(lv_event_t *e);
+static void ota_exit_cb(lv_event_t *e);
+#endif
 
 // UI creation
 void initStyles()
@@ -180,6 +189,10 @@ void createUI()
     lv_obj_set_style_text_font(ui.time, &lv_font_montserrat_20, 0);
     lv_obj_set_style_text_color(ui.time, lv_color_white(), 0);
     lv_obj_align(ui.time, LV_ALIGN_TOP_LEFT, 4, 4);
+#if defined(DISPLAY_REMOTE)
+    lv_obj_add_flag(ui.time, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(ui.time, ota_long_pressed_cb, LV_EVENT_LONG_PRESSED, nullptr);
+#endif
 
     // ---- ARC ----
     ui.arc = lv_arc_create(ui.root);
@@ -307,6 +320,82 @@ void createUI()
     // ---- INITIAL VALUES ----
     g_last.common.language = g_last.current.language;
 }
+
+#if defined(DISPLAY_REMOTE)
+    void showOtaPage()
+    {
+        lv_obj_t *scr = lv_screen_active();
+        lv_obj_clean(scr);
+
+        lv_obj_set_style_bg_color(scr, lv_color_black(), 0);
+        lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
+
+        const Language lang = g_last.common.language;
+
+        // ---- TITLE ----
+        lv_obj_t *title = lv_label_create(scr);
+        lv_label_set_text(title, tr(lang, DisplayText::UPDATE));
+        lv_obj_set_style_text_font(title, &lv_font_montserrat_36, 0);
+        lv_obj_set_style_text_color(title, lv_color_white(), 0);
+        lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 18);
+
+        // ---- QR CODE ----
+        lv_obj_t *qr = lv_qrcode_create(scr);
+
+        lv_qrcode_set_size(qr, 250);
+        lv_qrcode_set_dark_color(qr, lv_color_black());
+        lv_qrcode_set_light_color(qr, lv_color_white());
+        lv_qrcode_set_quiet_zone(qr, true);
+
+        char wifiData[256];
+        snprintf(wifiData, sizeof(wifiData), "WIFI:T:WPA;S:%s;P:%s;;", UPDATE_SSID, UPDATE_PASSWORD);
+        lv_qrcode_set_data(qr, wifiData);
+
+        lv_obj_align(qr, LV_ALIGN_CENTER, 0, -25);
+
+        // ---- WI-FI CREDENTIALS ----
+        lv_obj_t *info = lv_label_create(scr);
+
+        lv_label_set_text_fmt(info, "%s | %s", UPDATE_SSID, UPDATE_PASSWORD);
+
+        lv_obj_set_style_text_font(info, &lv_font_montserrat_20, 0);
+        lv_obj_set_style_text_color(info, lv_color_white(), 0);
+        lv_obj_set_style_text_align(info, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_align(info, LV_ALIGN_BOTTOM_MID, 0, -100);
+
+        // ---- EXIT BUTTON ----
+        lv_obj_t *btn = lv_button_create(scr);
+
+        lv_obj_set_size(btn, 140, 48);
+        lv_obj_align(btn, LV_ALIGN_BOTTOM_MID, 0, -18);
+
+        lv_obj_set_style_bg_color(btn, disp_color, 0);
+        lv_obj_set_style_border_color(btn, lv_color_white(), 0);
+        lv_obj_set_style_border_width(btn, 2, 0);
+
+        lv_obj_t *label = lv_label_create(btn);
+        lv_label_set_text(label, tr(lang, DisplayText::EXIT));
+        lv_obj_set_style_text_font(label, &lv_font_montserrat_20, 0);
+        lv_obj_center(label);
+
+        lv_obj_add_event_cb(btn, ota_exit_cb, LV_EVENT_CLICKED, nullptr);
+
+        lv_timer_handler();
+        lv_refr_now(NULL);
+    }
+
+    static void ota_exit_cb(lv_event_t *e)
+    {
+        lv_obj_t *scr = lv_screen_active();
+        lv_obj_clean(scr);
+
+        lv_timer_handler();
+        lv_refr_now(NULL);
+        delay(200);
+
+        esp_restart();
+    }
+#endif
 
 // Pages
 // Visibility flags
@@ -915,3 +1004,12 @@ static void btn_main2_cb(lv_event_t *e)
         layout.btnMain2Callback(e);
     }
 }
+
+// Callbacks - Time Long press
+#if defined(DISPLAY_REMOTE)
+static void ota_long_pressed_cb(lv_event_t *e)
+{
+    Serial.println("OTA: Long press detected");
+    otaRequestStart();
+}
+#endif

@@ -23,6 +23,7 @@ struct
 
 const char* net_ip_text = "";
 const char* temperatureUnit = "°C";
+static bool otaPageShown = false;
 
 #if defined(DISPLAY_TEMP_AHT20)
 // AHT20 sensor
@@ -129,9 +130,7 @@ static void display_timeout_cb(lv_event_t *e)
 // Callback - ARC
 static void arc_released_cb(lv_event_t *e)
 {
-#if defined(DISPLAY_REMOTE)
     if (displayGrayscaleMode) return;
-#endif
 
     if (lv_event_get_indev(e) == NULL) return;
 
@@ -395,6 +394,19 @@ void displayLoop()
     }
     touch.last_state = touch.pressed;
 
+    if (otaDisplayMode.load())
+    {
+        if (!otaPageShown)
+        {
+            showOtaPage();
+            otaPageShown = true;
+            setDisplayGrayscale(false);
+        }
+
+        lv_timer_handler();
+        return;
+    }
+
 #if defined(DISPLAY_TEMP_AHT20)
         if (SensorAHT20.read)
         {
@@ -452,11 +464,7 @@ void displayLoop()
 
     if (display.timeout_ms != 0)
     {
-#if defined(DISPLAY_REMOTE)
         if (!displayGrayscaleMode && display.on && (current_time - display.last_touch > display.timeout_ms))
-#else
-        if (display.on && (current_time - display.last_touch > display.timeout_ms))
-#endif
         {
             displayOff();
         }

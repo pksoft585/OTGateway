@@ -17,6 +17,9 @@
 #define LV_USE_LOG               0
 #define LV_LOG_LEVEL             LV_LOG_LEVEL_WARN
 
+/* QR code*/
+#define LV_USE_QRCODE            1
+
 /* Fonts */
 #define LV_FONT_MONTSERRAT_18    1
 #define LV_FONT_MONTSERRAT_20    1

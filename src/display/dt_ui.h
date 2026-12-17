@@ -388,10 +388,7 @@ void createUI()
     {
         lv_obj_t *scr = lv_screen_active();
         lv_obj_clean(scr);
-
-        lv_timer_handler();
-        lv_refr_now(NULL);
-        delay(200);
+        setBacklight(0);
 
         esp_restart();
     }

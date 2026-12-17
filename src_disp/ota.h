@@ -7,7 +7,9 @@
 #include <esp_wifi.h>
 #include <Update.h>
 #include <ESPAsyncWebServer.h>
- 
+
+#include "ota_page.h"
+
 // Defined in main.cpp
 extern void stopEspnowTask();
 
@@ -34,132 +36,11 @@ inline void scheduleOtaRestart()
     otaRestartRequested.store(true);
 }
 
-// OTA web page
+// OTA web page handler
 inline void handleOtaRoot(AsyncWebServerRequest *request)
 {
-    String html = R"rawliteral(
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OTGateway Update</title>
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background: #f2f2f2;
-    margin: 0;
-    padding: 25px;
-}
-.container {
-    max-width: 420px;
-    margin: 30px auto;
-    padding: 25px;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px #0002;
-}
-h2 { text-align: center; }
-.version {
-    text-align: center;
-    color: #666;
-    margin-bottom: 25px;
-}
-input[type=file] {
-    width: 100%;
-    margin: 15px 0 25px;
-}
-button {
-    width: 100%;
-    padding: 13px;
-    margin-top: 10px;
-    border: 0;
-    border-radius: 6px;
-    color: white;
-    background: #1565c0;
-    font-size: 16px;
-    cursor: pointer;
-}
-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
-#status {
-    text-align: center;
-    margin-top: 15px;
-    font-weight: bold;
-}
-</style>
-</head>
-<body>
-<div class="container">
-    <h2>OTGateway Update</h2>
-    <div class="version">Firmware: )rawliteral";
-
-    html += BUILD_VERSION;
-
-    html += R"rawliteral(</div>
-
-    <form id="uploadForm">
-        <input type="file" id="firmware" accept=".bin" required>
-        <button type="submit" id="updateButton">Update</button>
-    </form>
-
-    <button onclick="location.href='/exit'">Exit</button>
-    <div id="status"></div>
-</div>
-
-<script>
-const form = document.getElementById('uploadForm');
-const updateButton = document.getElementById('updateButton');
-const statusText = document.getElementById('status');
-
-form.addEventListener('submit', async function(event) {
-    event.preventDefault();
-
-    const file = document.getElementById('firmware').files[0];
-
-    if (!file || !file.name.toLowerCase().endsWith('.bin')) {
-        statusText.textContent = 'Select a firmware .bin file';
-        statusText.style.color = 'red';
-        return;
-    }
-
-    updateButton.disabled = true;
-    updateButton.textContent = 'Updating...';
-    statusText.textContent = '';
-
-    const data = new FormData();
-    data.append('firmware', file, file.name);
-
-    try {
-        const response = await fetch('/update', {
-            method: 'POST',
-            body: data
-        });
-
-        const result = await response.text();
-
-        if (response.ok) {
-            updateButton.textContent = 'OK';
-            updateButton.style.background = 'green';
-            statusText.textContent = 'Update successful. Restarting...';
-            statusText.style.color = 'green';
-        } else {
-            throw new Error(result);
-        }
-    } catch (error) {
-        updateButton.disabled = false;
-        updateButton.textContent = 'Error';
-        updateButton.style.background = 'red';
-        statusText.textContent = error.message || 'Update failed';
-        statusText.style.color = 'red';
-    }
-});
-</script>
-</body>
-</html>
-)rawliteral";
+    String html = FPSTR(OTA_PAGE);
+    html.replace("__BUILD_VERSION__", BUILD_VERSION);
 
     request->send(200, "text/html; charset=utf-8", html);
 }
@@ -205,7 +86,12 @@ inline void handleOtaUpload(
 
     if (len > 0)
     {
+
+        Serial.printf("OTA: Flash write START, index=%u, len=%u\n", (unsigned)index, (unsigned)len);
+
         const size_t written = Update.write(data, len);
+
+        Serial.printf("OTA: Flash write END, written=%u\n", (unsigned)written);
 
         if (written != len)
         {

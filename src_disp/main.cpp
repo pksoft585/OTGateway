@@ -54,21 +54,21 @@ void setup()
     displayTaskManager.newTask("Display", [](void*) {displayLoop();}).setInterval(DISPLAYTASK_INTERVAL);
 
     // ESP-NOW task
-    espnowTaskManager.newTask("Espnow", [](void*) {espnowLoop();}).setInterval(50);
+    espnowTaskManager.newTask("Espnow", [](void*) {espnowLoop();}).setInterval(20);
 
     // OTA task
     otaTaskManager.newTask("OTA", [](void*) {otaLoop(); }).setInterval(100);
     
-    // Start Display task manager on CPU0
-    if (!displayTaskManager.asyncStart(8192, 5, 0, 10, false))
+    // Start Display task manager on CPU1
+    if (!displayTaskManager.asyncStart(8192, 2, 1, 5, false))
     {
         Serial.println("Failed to start Display task manager!");
         abort();
     }
     Serial.println("Display task started.");
 
-    // Start ESP-NOW task manager on CPU1
-    if (!espnowTaskManager.asyncStart(4096, 3, 1, 10, false))
+    // Start ESP-NOW task manager on CPU0
+    if (!espnowTaskManager.asyncStart(4096, 4, 0, 5, false))
     {
         Serial.println("Failed to start Esp-now task manager!");
         abort();
@@ -76,7 +76,7 @@ void setup()
     Serial.println("Esp-now task started.");
 
     // Start OTA task manager on CPU1
-    if (!otaTaskManager.asyncStart(4096, 3, 1, 10, false))
+    if (!otaTaskManager.asyncStart(8192, 1, 0, 20, false))
     {
         Serial.println("Failed to start OTA task manager!");
         abort();

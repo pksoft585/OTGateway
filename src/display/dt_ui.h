@@ -14,13 +14,11 @@
 #endif
 
 #if defined(DISPLAY_REMOTE)
-extern volatile bool displayGrayscaleMode;
-extern uint8_t current_scan_channel;
-#endif
-
-#if defined(DISPLAY_REMOTE)
 #include "ota.h"
 #include <esp_system.h>
+
+extern volatile bool displayGrayscaleMode;
+extern uint8_t current_scan_channel;
 #endif
 
 // LVGL Fonts
@@ -37,8 +35,21 @@ static lv_color_t heat_color    = lv_color_hex(0xFF6F22);
 static lv_color_t dhw_color     = lv_color_hex(0x2095F6);
 static lv_color_t disp_color    = lv_color_hex(0x1B5E20);
 static lv_color_t slider_color  = lv_color_hex(0x404040);
+static lv_color_t error_color   = lv_palette_main(LV_PALETTE_RED);
 
 // LVGL objects
+#if defined(DISPLAY_REMOTE)
+struct UIObjects_ota
+{
+    lv_obj_t *title = nullptr;
+    lv_obj_t *qr = nullptr;
+    lv_obj_t *info = nullptr;
+    lv_obj_t *btn = nullptr;
+};
+
+static UIObjects_ota ui_ota;
+#endif
+
 struct UIObjects
 {
     lv_obj_t* screen = nullptr;
@@ -333,52 +344,45 @@ void createUI()
         const Language lang = g_last.common.language;
 
         // ---- TITLE ----
-        lv_obj_t *title = lv_label_create(scr);
-        lv_label_set_text(title, tr(lang, DisplayText::UPDATE));
-        lv_obj_set_style_text_font(title, &lv_font_montserrat_36, 0);
-        lv_obj_set_style_text_color(title, lv_color_white(), 0);
-        lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 18);
+        ui_ota.title = lv_label_create(scr);
+        lv_label_set_text(ui_ota.title, tr(lang, DisplayText::UPDATE));
+        lv_obj_set_style_text_font(ui_ota.title, &lv_font_montserrat_36, 0);
+        lv_obj_set_style_text_color(ui_ota.title, lv_color_white(), 0);
+        lv_obj_align(ui_ota.title, LV_ALIGN_TOP_MID, 0, 18);
 
         // ---- QR CODE ----
-        lv_obj_t *qr = lv_qrcode_create(scr);
-
-        lv_qrcode_set_size(qr, 250);
-        lv_qrcode_set_dark_color(qr, lv_color_black());
-        lv_qrcode_set_light_color(qr, lv_color_white());
-        lv_qrcode_set_quiet_zone(qr, true);
+        ui_ota.qr = lv_qrcode_create(scr);
+        lv_qrcode_set_size(ui_ota.qr, 250);
+        lv_qrcode_set_dark_color(ui_ota.qr, lv_color_black());
+        lv_qrcode_set_light_color(ui_ota.qr, lv_color_white());
+        lv_qrcode_set_quiet_zone(ui_ota.qr, true);
 
         char wifiData[256];
         snprintf(wifiData, sizeof(wifiData), "WIFI:T:WPA;S:%s;P:%s;;", UPDATE_SSID, UPDATE_PASSWORD);
-        lv_qrcode_set_data(qr, wifiData);
+        lv_qrcode_set_data(ui_ota.qr, wifiData);
 
-        lv_obj_align(qr, LV_ALIGN_CENTER, 0, -25);
+        lv_obj_align(ui_ota.qr, LV_ALIGN_CENTER, 0, -25);
 
         // ---- WI-FI CREDENTIALS ----
-        lv_obj_t *info = lv_label_create(scr);
-
-        lv_label_set_text_fmt(info, "%s | %s", UPDATE_SSID, UPDATE_PASSWORD);
-
-        lv_obj_set_style_text_font(info, &lv_font_montserrat_20, 0);
-        lv_obj_set_style_text_color(info, lv_color_white(), 0);
-        lv_obj_set_style_text_align(info, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_align(info, LV_ALIGN_BOTTOM_MID, 0, -100);
+        ui_ota.info = lv_label_create(scr);
+        lv_label_set_text_fmt(ui_ota.info, "%s | %s", UPDATE_SSID, UPDATE_PASSWORD);
+        lv_obj_set_style_text_font(ui_ota.info, &lv_font_montserrat_20, 0);
+        lv_obj_set_style_text_color(ui_ota.info, lv_color_white(), 0);
+        lv_obj_set_style_text_align(ui_ota.info, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_align(ui_ota.info, LV_ALIGN_BOTTOM_MID, 0, -100);
 
         // ---- EXIT BUTTON ----
-        lv_obj_t *btn = lv_button_create(scr);
-
-        lv_obj_set_size(btn, 140, 48);
-        lv_obj_align(btn, LV_ALIGN_BOTTOM_MID, 0, -18);
-
-        lv_obj_set_style_bg_color(btn, disp_color, 0);
-        lv_obj_set_style_border_color(btn, lv_color_white(), 0);
-        lv_obj_set_style_border_width(btn, 2, 0);
-
-        lv_obj_t *label = lv_label_create(btn);
+        ui_ota.btn = lv_button_create(scr);
+        lv_obj_set_size(ui_ota.btn, 140, 48);
+        lv_obj_align(ui_ota.btn, LV_ALIGN_BOTTOM_MID, 0, -18);
+        lv_obj_set_style_bg_color(ui_ota.btn, disp_color, 0);
+        lv_obj_set_style_border_color(ui_ota.btn, lv_color_white(), 0);
+        lv_obj_set_style_border_width(ui_ota.btn, 2, 0);
+        lv_obj_t *label = lv_label_create(ui_ota.btn);
         lv_label_set_text(label, tr(lang, DisplayText::EXIT));
         lv_obj_set_style_text_font(label, &lv_font_montserrat_20, 0);
         lv_obj_center(label);
-
-        lv_obj_add_event_cb(btn, ota_exit_cb, LV_EVENT_CLICKED, nullptr);
+        lv_obj_add_event_cb(ui_ota.btn, ota_exit_cb, LV_EVENT_CLICKED, nullptr);
 
         lv_timer_handler();
         lv_refr_now(NULL);

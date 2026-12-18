@@ -19,6 +19,7 @@ struct
     uint32_t timeout_ms = 30000;
     uint32_t save_time_ms = 3000;
     uint32_t splash_time_ms = 3000;
+    int brightness = BACKLIGHT_DEFAULT;
 } display;
 
 const char* net_ip_text = "";
@@ -71,7 +72,7 @@ static void update_aht20()
 static void displayOn()
 {
     display.on = true;
-    setBacklight(g_pages[pageIndex(DisplayPage::DISP)].arcValue);
+    setBacklight(display.brightness);
 }
 
 static void displayOff()
@@ -160,6 +161,7 @@ static void arc_released_cb(lv_event_t *e)
         {
             setBacklight(value);
             g_pages[pageIndex(DisplayPage::DISP)].arcValue = value;
+            display.brightness = value;
             display.to_save = true;
             break;
         }
@@ -258,6 +260,7 @@ static void collectPageValues()
         auto& page = g_pages[pageIndex(DisplayPage::DISP)];
 
         page.arcValue = espnow_therm.pages[pageIndex(DisplayPage::DISP)].arcValue;
+        display.brightness = page.arcValue;
         page.arcMinValue = 0;
         page.arcMaxValue = 100;
         page.currentValue = espnow_therm.pages[pageIndex(DisplayPage::DISP)].currentValue;
@@ -401,6 +404,30 @@ void displayLoop()
             showOtaPage();
             otaPageShown = true;
             setDisplayGrayscale(false);
+            setBacklight(display.brightness);
+
+            lv_timer_handler();
+            lv_timer_handler();
+            return;
+        }
+
+        if (otaUploadActive.load())
+        {
+            if (display.on)
+            {
+                displayOff();
+                lv_obj_set_style_bg_color(ui_ota.btn, disp_color, 0);
+            }    
+            return;
+        }
+
+        if (otaFailedState.exchange(false))
+        {
+            lv_obj_set_style_bg_color(ui_ota.btn, error_color, 0);
+            lv_timer_handler();
+            lv_timer_handler();
+            displayOn();
+            return;
         }
 
         lv_timer_handler();

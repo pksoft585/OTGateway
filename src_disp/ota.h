@@ -18,8 +18,10 @@ extern void stopEspnowTask();
 AsyncWebServer otaServer(80);
 
 // OTA task flags
-static std::atomic_bool otaStartRequested{false};
-static std::atomic_bool otaRestartRequested{false};
+static std::atomic<bool> otaStartRequested{false};
+static std::atomic<bool> otaRestartRequested{false};
+static std::atomic<bool> otaUploadActive{false};
+static std::atomic<bool> otaFailedState{false};
 static std::atomic<uint32_t> otaRestartAt{0};
 
 // OTA displayMode
@@ -50,35 +52,41 @@ inline void initOtaServer()
     });
 
     auto *upgradeHandler = (new UpgradeHandler("/update"))
+        ->setBeforeUpgradeCallback(
+            [](AsyncWebServerRequest *request, UpgradeHandler::UpgradeType type) -> bool
+            {
+                otaFailedState.store(false);
+                otaUploadActive.store(true);
+                return true;
+            }
+        )
         ->setAfterUpgradeCallback(
             [](AsyncWebServerRequest *request,
                const UpgradeHandler::UpgradeResult& fwResult,
                const UpgradeHandler::UpgradeResult& fsResult)
             {
+                otaUploadActive.store(false);
                 if (fwResult.status == UpgradeHandler::UpgradeStatus::SUCCESS)
                 {
                     if (request)
                     {
                         request->send(200, "text/plain", "OK");
                     }
-
                     Serial.println("OTA: Firmware update successful");
                     scheduleOtaRestart();
                 }
                 else
                 {
                     Serial.printf("OTA: Firmware update failed, status=%u, error=%s\n", static_cast<unsigned>(fwResult.status), fwResult.error.c_str());
-
+                    otaFailedState.store(true);
                     if (request)
                     {
                         String message = "Firmware update failed";
-
                         if (fwResult.error.length())
                         {
                             message += ": ";
                             message += fwResult.error;
                         }
-
                         request->send(500, "text/plain", message);
                     }
                 }
@@ -115,16 +123,14 @@ bool startOtaAccessPoint()
     }
 
     wifi_config_t apConfig = {};
+
     // SSID
     strlcpy(reinterpret_cast<char*>(apConfig.ap.ssid), UPDATE_SSID, sizeof(apConfig.ap.ssid));
-
     // Password
     strlcpy(reinterpret_cast<char*>(apConfig.ap.password), UPDATE_PASSWORD, sizeof(apConfig.ap.password));
-
     // WPA3-Personal
     apConfig.ap.authmode = WIFI_AUTH_WPA3_PSK;
     apConfig.ap.pmf_cfg.required = true;
-
     // AP settings
     apConfig.ap.channel = 1;
     apConfig.ap.ssid_hidden = 0;
@@ -182,12 +188,14 @@ void otaLoop()
     }
 }
 
-// Initialize OTA task manager
+// OTA task manager init
 inline void initOtaTask()
 {
     otaDisplayMode.store(false);
     otaStartRequested.store(false);
     otaRestartRequested.store(false);
+    otaUploadActive.store(false);
+    otaFailedState.store(false);
 }
 
 // Request OTA start

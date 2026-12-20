@@ -129,18 +129,20 @@ button:disabled {
     </div>
 
     <form id="uploadForm">
-        <label class="file-picker" for="firmware" data-i18n="chooseFile">
-            Choose firmware file
-        </label>
+        <div id="fileControls">
+            <label class="file-picker" for="firmware" data-i18n="chooseFile">
+                Choose firmware file
+            </label>
 
-        <input type="file" id="firmware" accept=".bin" required>
-        <span id="fileName"></span>
+            <input type="file" id="firmware" accept=".bin" required>
+            <span id="fileName"></span>
+        </div>
 
         <button type="submit" id="updateButton" data-i18n="update">
             Update
         </button>
     </form>
-
+    
     <button id="exitButton" type="button" data-i18n="exit">
         Exit
     </button>
@@ -250,6 +252,22 @@ const fileName = document.getElementById("fileName");
 const updateButton = document.getElementById("updateButton");
 const exitButton = document.getElementById("exitButton");
 const statusText = document.getElementById("status");
+const fileControls = document.getElementById("fileControls");
+
+function isCaptivePortal() {
+    const ua = navigator.userAgent || "";
+    const isIOSCaptive = /CaptiveNetworkSupport/i.test(ua);
+    const isAndroidWebView = /\bwv\b/i.test(ua) || (/Android/i.test(ua) && /Version\/\d+\.\d+/i.test(ua));
+    return isIOSCaptive || isAndroidWebView;
+}
+
+const captiveMode = isCaptivePortal();
+
+if (captiveMode) {
+    fileName.style.display = "none";
+    fileControls.style.display = "none";
+    firmwareInput.required = false;
+}
 
 function detectLanguage() {
     const browserLanguage =
@@ -317,6 +335,16 @@ exitButton.addEventListener("click", () => {
 
 form.addEventListener("submit", async event => {
     event.preventDefault();
+
+    if (captiveMode) {
+        window.location.href =
+            "intent://192.168.4.1/#Intent;" +
+            "scheme=http;" +
+            "action=android.intent.action.VIEW;" +
+            "category=android.intent.category.BROWSABLE;" +
+            "end";
+        return;
+    }
 
     const t = currentLanguage();
     const file = firmwareInput.files[0];

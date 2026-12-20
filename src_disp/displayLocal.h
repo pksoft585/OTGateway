@@ -378,7 +378,7 @@ void displayLoop()
 
     if (touch.pressed && !touch.last_state)
     {
-        if (!display.on)
+        if (!display.on && !otaUploadActive.load())
         {
             if (currentPage == DisplayPage::DISP)
             {
@@ -416,7 +416,6 @@ void displayLoop()
             if (display.on)
             {
                 displayOff();
-                lv_obj_set_style_bg_color(ui_ota.btn, disp_color, 0);
             }    
             return;
         }

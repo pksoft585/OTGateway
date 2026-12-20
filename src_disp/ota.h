@@ -2,8 +2,10 @@
 
 #include <Arduino.h>
 #include <atomic>
+#include <cstdint>
 #include <cstring>
 #include <WiFi.h>
+#include <DNSServer.h>
 #include <esp_wifi.h>
 #include <ESPAsyncWebServer.h>
 #include <Update.h>
@@ -11,21 +13,25 @@
 
 #include "ota_page.h"
 
+inline DNSServer otaDnsServer;
+constexpr uint8_t OTA_DNS_PORT = 53;
+bool otaDnsRunning = false;
+
 // Defined in main.cpp
 extern void stopEspnowTask();
 
 // OTA server
-AsyncWebServer otaServer(80);
+inline AsyncWebServer otaServer(80);
 
 // OTA task flags
-static std::atomic<bool> otaStartRequested{false};
-static std::atomic<bool> otaRestartRequested{false};
-static std::atomic<bool> otaUploadActive{false};
-static std::atomic<bool> otaFailedState{false};
-static std::atomic<uint32_t> otaRestartAt{0};
+inline std::atomic<bool> otaStartRequested{false};
+inline std::atomic<bool> otaRestartRequested{false};
+inline std::atomic<bool> otaUploadActive{false};
+inline std::atomic<bool> otaFailedState{false};
+inline std::atomic<uint32_t> otaRestartAt{0};
 
 // OTA displayMode
-static std::atomic_bool otaDisplayMode{false};
+inline std::atomic<bool> otaDisplayMode{false};
 
 // Schedule device restart
 inline void scheduleOtaRestart()
@@ -77,8 +83,8 @@ inline void initOtaServer()
                 }
                 else
                 {
-                    Serial.printf("OTA: Firmware update failed, status=%u, error=%s\n", static_cast<unsigned>(fwResult.status), fwResult.error.c_str());
                     otaFailedState.store(true);
+                    Serial.printf("OTA: Firmware update failed, status=%u, error=%s\n", static_cast<unsigned>(fwResult.status), fwResult.error.c_str());
                     if (request)
                     {
                         String message = "Firmware update failed";
@@ -101,18 +107,50 @@ inline void initOtaServer()
         scheduleOtaRestart();
     });
 
+    // Android captive portal detection
+    otaServer.on("/generate_204", HTTP_GET, [](AsyncWebServerRequest *request)
+    {
+        request->redirect("http://" + WiFi.softAPIP().toString() + "/");
+    });
+
+    otaServer.on("/gen_204", HTTP_GET, [](AsyncWebServerRequest *request)
+    {
+        request->redirect("http://" + WiFi.softAPIP().toString() + "/");
+    });
+
+    // Apple captive portal detection
+    otaServer.on("/hotspot-detect.html", HTTP_GET, [](AsyncWebServerRequest *request)
+    {
+        request->redirect("http://" + WiFi.softAPIP().toString() + "/");
+    });
+
+    otaServer.on("/library/test/success.html", HTTP_GET, [](AsyncWebServerRequest *request)
+    {
+        request->redirect("http://" + WiFi.softAPIP().toString() + "/");
+    });
+
+    // Windows captive portal detection
+    otaServer.on("/connecttest.txt", HTTP_GET, [](AsyncWebServerRequest *request)
+    {
+        request->redirect("http://" + WiFi.softAPIP().toString() + "/");
+    });
+
+    otaServer.on("/ncsi.txt", HTTP_GET, [](AsyncWebServerRequest *request)
+    {
+        request->redirect("http://" + WiFi.softAPIP().toString() + "/");
+    });
+
     otaServer.onNotFound([](AsyncWebServerRequest *request)
     {
-        request->send(404, "text/plain", "Not found");
+        request->redirect("http://" + WiFi.softAPIP().toString() + "/");
     });
 
     otaServer.begin();
-
     Serial.println("OTA: HTTP server started");
 }
 
 // OTA AP
-bool startOtaAccessPoint()
+inline bool startOtaAccessPoint()
 {
     Serial.println("OTA: Starting Wi-Fi AP");
 
@@ -128,9 +166,9 @@ bool startOtaAccessPoint()
     strlcpy(reinterpret_cast<char*>(apConfig.ap.ssid), UPDATE_SSID, sizeof(apConfig.ap.ssid));
     // Password
     strlcpy(reinterpret_cast<char*>(apConfig.ap.password), UPDATE_PASSWORD, sizeof(apConfig.ap.password));
-    // WPA3-Personal
-    apConfig.ap.authmode = WIFI_AUTH_WPA3_PSK;
-    apConfig.ap.pmf_cfg.required = true;
+    // WPA2-Personal
+    apConfig.ap.authmode = WIFI_AUTH_WPA2_PSK;
+    apConfig.ap.pmf_cfg.required = false;
     // AP settings
     apConfig.ap.channel = 1;
     apConfig.ap.ssid_hidden = 0;
@@ -144,15 +182,11 @@ bool startOtaAccessPoint()
         return false;
     }
 
-    wifi_config_t checkConfig = {};
-
-    if (esp_wifi_get_config(WIFI_IF_AP, &checkConfig) == ESP_OK)
-    {
-        Serial.printf("OTA: AP authmode = %d (WPA3 = %d)\n", checkConfig.ap.authmode, WIFI_AUTH_WPA3_PSK);
-    }
-
     Serial.print("OTA: AP started, IP: ");
     Serial.println(WiFi.softAPIP());
+
+    otaDnsServer.setErrorReplyCode(DNSReplyCode::NoError);
+    otaDnsRunning = otaDnsServer.start(OTA_DNS_PORT, "*", WiFi.softAPIP());
 
     initOtaServer();
 
@@ -160,8 +194,13 @@ bool startOtaAccessPoint()
 }
 
 // OTA task loop
-void otaLoop()
+inline void otaLoop()
 {
+    if (otaDnsRunning)
+    {
+        otaDnsServer.processNextRequest();
+    }
+
     if (otaRestartRequested.load())
     {
         if (static_cast<int32_t>(millis() - otaRestartAt.load()) >= 0)

@@ -57,7 +57,7 @@ void setup()
     espnowTaskManager.newTask("Espnow", [](void*) {espnowLoop();}).setInterval(20);
 
     // OTA task
-    otaTaskManager.newTask("OTA", [](void*) {otaLoop(); }).setInterval(100);
+    otaTaskManager.newTask("OTA", [](void*) {otaLoop(); }).setInterval(20);
     
     // Start Display task manager on CPU1
     if (!displayTaskManager.asyncStart(8192, 2, 1, 5, false))

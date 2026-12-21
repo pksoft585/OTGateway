@@ -3,6 +3,8 @@
 #include <stdint.h>
 #include "dt_local.h"
 
+constexpr uint8_t THERMOSTAT_PAGE_COUNT = 3;
+
 // DiplayPage enum
 enum class DisplayPage : uint8_t
 {
@@ -10,10 +12,19 @@ enum class DisplayPage : uint8_t
     DHW,
     DISP,
 
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+    STATUS,
+#endif
+
     COUNT
 };
 
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+static DisplayPage currentPage = DisplayPage::STATUS;
+static bool statusPageActive = false;
+#else
 static DisplayPage currentPage = DisplayPage::HEATING;
+#endif
 
 static inline uint8_t pageIndex(DisplayPage page)
 {
@@ -65,3 +76,9 @@ static PageValues g_pages[
 ];
 
 static LastValues g_last;
+
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+static float statusTemperature = 0.0f;
+static float statusHumidity = 0.0f;
+static bool statusDataValid = false;
+#endif

@@ -63,6 +63,13 @@ static void update_aht20()
         SensorAHT20.temperature = temp.temperature;
         SensorAHT20.humidity = humidity.relative_humidity;
         SensorAHT20.timestamp = espnow_therm.common.unixTime;
+
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+        statusTemperature = SensorAHT20.temperature;
+        statusHumidity = SensorAHT20.humidity;
+        statusDataValid = true;
+#endif
+
         Serial.printf("AHT20 temperature: %.2f, humidity: %.2f%%\n", SensorAHT20.temperature, SensorAHT20.humidity);
     }
 }
@@ -380,19 +387,38 @@ void displayLoop()
     {
         if (!display.on && !otaUploadActive.load())
         {
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+            currentPage = DisplayPage::STATUS;
+#else
             if (currentPage == DisplayPage::DISP)
             {
                 currentPage = DisplayPage::HEATING;
-                renderPage(currentPage);
             }
+#endif
+            renderPage(currentPage);
             display.last_touch = current_time;
             touch.wait_release = true;
             updateUI();
             lv_timer_handler();
+            lv_refr_now(NULL);
             displayOn();
             touch.last_state = touch.pressed;
             return;
         }
+
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+        if (statusPageActive)
+        {
+            renderPage(DisplayPage::HEATING);
+            display.last_touch = current_time;
+            touch.wait_release = true;
+            updateUI();
+            lv_timer_handler();
+            lv_refr_now(NULL);
+            touch.last_state = touch.pressed;
+        }
+#endif
+
         display.last_touch = current_time;
     }
     touch.last_state = touch.pressed;
@@ -405,7 +431,6 @@ void displayLoop()
             otaPageShown = true;
             setDisplayGrayscale(false);
             setBacklight(display.brightness);
-
             lv_timer_handler();
             lv_timer_handler();
             return;
@@ -434,27 +459,27 @@ void displayLoop()
     }
 
 #if defined(DISPLAY_TEMP_AHT20)
-        if (SensorAHT20.read)
+    if (SensorAHT20.read)
+    {
+        if ((current_time - SensorAHT20.last_read) > SensorAHT20.period)
         {
-            if ((current_time - SensorAHT20.last_read) > SensorAHT20.period)
+            SensorAHT20.last_read = current_time;
+            update_aht20();
+        }
+        if (((current_time - SensorAHT20.last_snd) > SensorAHT20.snd_period) || ((espnow.paired and espnow.firstPairing) && (SensorAHT20.timestamp != 0)))
+        {
+            espnow.firstPairing = false;
+            SensorAHT20.last_snd = current_time;
+            if (espnow.to_sent == 0)
             {
-                SensorAHT20.last_read = current_time;
-                update_aht20();
-            }
-            if (((current_time - SensorAHT20.last_snd) > SensorAHT20.snd_period) || ((espnow.paired and espnow.firstPairing) && (SensorAHT20.timestamp != 0)))
-            {
-                espnow.firstPairing = false;
-                SensorAHT20.last_snd = current_time;
-                if (espnow.to_sent == 0)
-                {
-                    espnow_temp.localTemperature = (int)roundf(SensorAHT20.temperature * 10.0f);
-                    espnow_temp.localHumidity = (int)roundf(SensorAHT20.humidity);
-                    espnow_temp.timestamp = SensorAHT20.timestamp;
-                    espnow_temp.data = DATA_NOT_VALID;
-                    espnow.to_sent = 2;
-                }
+                espnow_temp.localTemperature = (int)roundf(SensorAHT20.temperature * 10.0f);
+                espnow_temp.localHumidity = (int)roundf(SensorAHT20.humidity);
+                espnow_temp.timestamp = SensorAHT20.timestamp;
+                espnow_temp.data = DATA_NOT_VALID;
+                espnow.to_sent = 2;
             }
         }
+    }
 #endif
 
     if (displayGrayscaleMode != !espnow.paired)

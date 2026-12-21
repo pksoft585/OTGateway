@@ -41,7 +41,7 @@ struct thermostatValues {
     uint8_t msgType = DATA_TERM;
     uint8_t id = 0;
     cValues common;
-    pValues pages[static_cast<uint8_t>(DisplayPage::COUNT)];
+    pValues pages[THERMOSTAT_PAGE_COUNT];
 };
 
 struct displayValues {

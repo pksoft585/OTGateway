@@ -1014,12 +1014,12 @@
                 <div class="grid">
                   <label>
                     <span data-i18n>settings.display.temp.min</span>
-                    <input type="number" inputmode="numeric" name="minTemp" min="0" max="29" step="1" required>
+                    <input type="number" inputmode="numeric" name="min_temp" min="0" max="29" step="1" required>
                   </label>
 
                   <label>
                     <span data-i18n>settings.display.temp.max</span>
-                    <input type="number" inputmode="numeric" name="maxTemp" min="30" max="90" step="1" required>
+                    <input type="number" inputmode="numeric" name="max_temp" min="30" max="90" step="1" required>
                   </label>
                 </div>
                 <div class="grid">
@@ -1348,8 +1348,8 @@
             setInputValue("[name='brightness']", data.display.brightness, {}, form);
             setInputValue("[name='timeout_ms']", data.display.timeout_ms, {}, form);
             setRadioValue("[name='language']", data.display.language, form);
-            setInputValue("[name='minTemp']", data.display.minTemp, {}, form);
-            setInputValue("[name='maxTemp']", data.display.maxTemp, {}, form);
+            setInputValue("[name='min_temp']", data.display.minTemp, {}, form);
+            setInputValue("[name='max_temp']", data.display.maxTemp, {}, form);
 
           } else if (section === 'heating') {
             setInputValue("[name='min_temp']", Number(data.heating.min_temp.toFixed(1)), {

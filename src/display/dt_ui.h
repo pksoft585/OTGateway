@@ -28,6 +28,10 @@ LV_FONT_DECLARE(lv_font_chinese_24);
 LV_FONT_DECLARE(lv_font_montserrat_20_ext);
 LV_FONT_DECLARE(lv_font_montserrat_24_ext);
 
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+LV_FONT_DECLARE(mdi_status_48);
+#endif
+
 // LVGL Colors
 static lv_color_t gray_color    = lv_color_hex(0x808080);
 static lv_color_t arc_color     = lv_color_hex(0x292929);
@@ -79,6 +83,14 @@ struct UIObjects
     lv_obj_t* btn_prev = nullptr;
 
     lv_obj_t* slider = nullptr;
+
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+    lv_obj_t* statusTempIcon = nullptr;
+    lv_obj_t* statusTemp = nullptr;
+    lv_obj_t* statusDivider = nullptr;
+    lv_obj_t* statusHumidityIcon = nullptr;
+    lv_obj_t* statusHumidity = nullptr;
+#endif
 };
 
 static UIObjects ui;
@@ -115,9 +127,14 @@ static void arc_value_changed_cb(lv_event_t *e);
 static void arc_released_cb(lv_event_t *e);
 static void btn_main1_cb(lv_event_t *e);
 static void btn_main2_cb(lv_event_t *e);
+
 #if defined(DISPLAY_REMOTE)
 static void ota_long_pressed_cb(lv_event_t *e);
 static void ota_exit_cb(lv_event_t *e);
+#endif
+
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+static void status_page_clicked_cb(lv_event_t *e);
 #endif
 
 // UI creation
@@ -200,9 +217,54 @@ void createUI()
     lv_obj_set_style_text_font(ui.time, &lv_font_montserrat_20, 0);
     lv_obj_set_style_text_color(ui.time, lv_color_white(), 0);
     lv_obj_align(ui.time, LV_ALIGN_TOP_LEFT, 4, 4);
+
 #if defined(DISPLAY_REMOTE)
     lv_obj_add_flag(ui.time, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(ui.time, ota_long_pressed_cb, LV_EVENT_LONG_PRESSED, nullptr);
+#endif
+
+    // ---- STATUS PAGE ----
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+    ui.statusTempIcon = lv_label_create(ui.root);
+    lv_label_set_text(ui.statusTempIcon, "\U000F050F");
+    lv_obj_set_style_text_font(ui.statusTempIcon, &mdi_status_48, 0);
+    lv_obj_set_style_text_color(ui.statusTempIcon, heat_color, 0);
+    lv_obj_align(ui.statusTempIcon, LV_ALIGN_CENTER, -105, -35);
+
+    ui.statusTemp = lv_label_create(ui.root);
+    lv_label_set_text(ui.statusTemp, "--.-");
+    lv_obj_set_style_text_font(ui.statusTemp, &lv_font_montserrat_48, 0);
+    lv_obj_set_style_text_color(ui.statusTemp, lv_color_white(), 0);
+    lv_obj_align(ui.statusTemp, LV_ALIGN_CENTER, 30, -35);
+
+    ui.statusDivider = lv_obj_create(ui.root);
+    lv_obj_set_size(ui.statusDivider, 240, 2);
+    lv_obj_align(ui.statusDivider, LV_ALIGN_CENTER, 0, 40);
+    lv_obj_set_style_bg_color(ui.statusDivider, gray_color, 0);
+    lv_obj_set_style_bg_opa(ui.statusDivider, LV_OPA_50, 0);
+    lv_obj_set_style_border_width(ui.statusDivider, 0, 0);
+    lv_obj_set_style_radius(ui.statusDivider, 0, 0);
+
+    ui.statusHumidityIcon = lv_label_create(ui.root);
+    lv_label_set_text(ui.statusHumidityIcon, "\U000F058E");
+    lv_obj_set_style_text_font(ui.statusHumidityIcon, &mdi_status_48, 0);
+    lv_obj_set_style_text_color(ui.statusHumidityIcon, dhw_color, 0);
+    lv_obj_align(ui.statusHumidityIcon, LV_ALIGN_CENTER, -105, 105);
+
+    ui.statusHumidity = lv_label_create(ui.root);
+    lv_label_set_text(ui.statusHumidity, "--%");
+    lv_obj_set_style_text_font(ui.statusHumidity, &lv_font_montserrat_36, 0);
+    lv_obj_set_style_text_color(ui.statusHumidity, lv_color_white(), 0);
+    lv_obj_align(ui.statusHumidity, LV_ALIGN_CENTER, 30, 105);
+
+    setVisible(ui.statusTempIcon, false);
+    setVisible(ui.statusTemp, false);
+    setVisible(ui.statusDivider, false);
+    setVisible(ui.statusHumidityIcon, false);
+    setVisible(ui.statusHumidity, false);
+
+    lv_obj_add_flag(ui.root, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(ui.root, status_page_clicked_cb, LV_EVENT_CLICKED, nullptr);
 #endif
 
     // ---- ARC ----
@@ -525,17 +587,53 @@ static const PageLayout PAGE_LAYOUTS[] =
         .btnMain1Callback = display_language_cb,
         .sliderCallback = display_timeout_cb
     }
+
+    // STATUS
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+    ,{
+        .flags = PF_NONE,
+        .color = heat_color,
+        .flameIcon = ""
+    }
+#endif
 };
 
 // IP, temp. unit
 extern const char* net_ip_text;
 extern const char* temperatureUnit;
 
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+static void updateStatusPage()
+{
+    if (!statusPageActive) return;
+
+    if (statusDataValid)
+    {
+        int temp10 = (int)roundf(statusTemperature * 10.0f);
+        int decimal = temp10 % 10;
+        if (decimal < 0) decimal = -decimal;
+        lv_label_set_text_fmt(ui.statusTemp, "%d.%d%s", temp10 / 10, decimal, temperatureUnit);
+        int humidity = (int)roundf(statusHumidity);
+        lv_label_set_text_fmt(ui.statusHumidity, "%d%%", humidity);
+    }
+    else
+    {
+        lv_label_set_text_fmt(ui.statusTemp, "--.-%s", temperatureUnit);
+        lv_label_set_text(ui.statusHumidity, "--%");
+    }
+}
+#endif
+
 // Render Page layout
 void renderPage(DisplayPage page)
 {
 #if defined(DISPLAY_REMOTE)
-    if (displayGrayscaleMode)
+    if (displayGrayscaleMode
+
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+        && page != DisplayPage::STATUS
+#endif
+    )
     {
         page = DisplayPage::HEATING;
     }
@@ -556,6 +654,29 @@ void renderPage(DisplayPage page)
     setVisible(ui.btn_next,   layout.flags & PF_BTN_NEXT);
     setVisible(ui.slider,     layout.flags & PF_SLIDER);
     setVisible(ui.info,       layout.flags & PF_INFO);
+
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+    const bool statusPage = (page == DisplayPage::STATUS);
+
+    setVisible(ui.action, !statusPage);
+    setVisible(ui.statusTempIcon, statusPage);
+    setVisible(ui.statusTemp, statusPage);
+    setVisible(ui.statusDivider, statusPage);
+    setVisible(ui.statusHumidityIcon, statusPage);
+    setVisible(ui.statusHumidity, statusPage);
+    if (statusPage)
+    {
+        setVisible(ui.icon_flame, false);
+        lv_obj_set_style_text_font(ui.time, &lv_font_montserrat_48, 0);
+        lv_obj_align(ui.time, LV_ALIGN_TOP_MID, 0, 10);
+    }
+    else
+    {
+        setVisible(ui.icon_flame, g_last.common.flame);
+        lv_obj_set_style_text_font(ui.time, &lv_font_montserrat_20, 0);
+        lv_obj_align(ui.time, LV_ALIGN_TOP_LEFT, 4, 4);
+    }
+#endif
 
     lv_style_set_bg_color(&style_btn_on, layout.color);
     lv_obj_report_style_change(&style_btn_on);
@@ -579,7 +700,7 @@ void renderPage(DisplayPage page)
         if (displayGrayscaleMode)
         {
             lv_label_set_text(ui.action, tr(g_last.common.language, DisplayText::CONNECTING));
-            setVisible(ui.action, true);
+            setVisible(ui.action, !statusPage);
         }
         else
 #endif
@@ -618,8 +739,17 @@ void renderPage(DisplayPage page)
 #if defined(DISPLAY_REMOTE)
         if (displayGrayscaleMode)
         {
-            lv_obj_set_style_text_font(ui.current, &lv_font_montserrat_24_ext, 0);
-            lv_label_set_text_fmt(ui.current, "%s%d", tr(g_last.common.language, DisplayText::CHANNEL), current_scan_channel);
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+            if (statusPage)
+            {
+                lv_label_set_text_fmt(ui.time, "%s%d", tr(g_last.common.language, DisplayText::CHANNEL), current_scan_channel);
+            }
+            else
+#endif            
+            {
+                lv_obj_set_style_text_font(ui.current, &lv_font_montserrat_24_ext, 0);
+                lv_label_set_text_fmt(ui.current, "%s%d", tr(g_last.common.language, DisplayText::CHANNEL), current_scan_channel);
+            }
         }
         else
 #endif
@@ -696,6 +826,12 @@ void renderPage(DisplayPage page)
 #if defined(DISPLAY_REMOTE)
     if (displayGrayscaleMode)
     {
+        lv_label_set_text(ui.time, "--:--");
+        lv_label_set_text(ui.icon_wifi, LV_SYMBOL_WIFI);
+        lv_obj_set_style_text_color(ui.time, gray_color, 0);
+        lv_obj_set_style_text_color(ui.icon_wifi, gray_color, 0);
+        lv_obj_set_style_text_color(ui.icon_opentherm, gray_color, 0);
+        lv_obj_set_style_text_color(ui.icon_mqtt, gray_color, 0);
         setVisible(ui.setpoint, false);
         lv_obj_add_state(ui.btn_prev, LV_STATE_DISABLED);
         lv_obj_add_state(ui.btn_next, LV_STATE_DISABLED);
@@ -705,6 +841,7 @@ void renderPage(DisplayPage page)
     }
     else
     {
+        lv_obj_set_style_text_color(ui.time, statusPage ? gray_color : lv_color_white(), 0);
         lv_obj_clear_state(ui.btn_prev, LV_STATE_DISABLED);
         lv_obj_clear_state(ui.btn_next, LV_STATE_DISABLED);
         lv_obj_clear_state(ui.btn_main1, LV_STATE_DISABLED);
@@ -712,11 +849,19 @@ void renderPage(DisplayPage page)
         lv_obj_clear_state(ui.arc, LV_STATE_DISABLED);
     }
 #endif
+
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+    statusPageActive = (page == DisplayPage::STATUS);
+#endif
 }
 
 // UI Update
 void updateUI()
 {
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+    updateStatusPage();
+#endif
+
 #if defined(DISPLAY_REMOTE)
     static bool lastDisconnected = false;
     static uint8_t lastScanChannel = 0;
@@ -725,13 +870,26 @@ void updateUI()
     {
         lastDisconnected = displayGrayscaleMode;
         lastScanChannel = 0;
-        renderPage(DisplayPage::HEATING);
+
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+        if (!statusPageActive)
+#endif
+        {
+            renderPage(DisplayPage::HEATING);
+        }
     }
 
     if (displayGrayscaleMode && lastScanChannel != current_scan_channel)
     {
         lastScanChannel = current_scan_channel;
-        lv_label_set_text_fmt(ui.current, "%s%d", tr(g_last.common.language, DisplayText::CHANNEL), current_scan_channel);
+        if (statusPageActive)
+        {
+            lv_label_set_text_fmt(ui.time, "%s%d", tr(g_last.common.language, DisplayText::CHANNEL), current_scan_channel);
+        }
+        else
+        {
+            lv_label_set_text_fmt(ui.current, "%s%d", tr(g_last.common.language, DisplayText::CHANNEL), current_scan_channel);
+        }
     }
 #endif
 
@@ -1012,5 +1170,14 @@ static void ota_long_pressed_cb(lv_event_t *e)
 {
     Serial.println("OTA: Long press detected");
     otaRequestStart();
+}
+#endif
+
+// Callbacks - Status page touch
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+static void status_page_clicked_cb(lv_event_t *e)
+{
+    if (!statusPageActive) return;
+    renderPage(DisplayPage::HEATING);
 }
 #endif

@@ -727,6 +727,7 @@ static Task readESPNOWSensorsTask("Read ESPNOW sensors", [](void*) {
     Sensors::setValueById(sensorId, SensorESPNOW.temperature, Sensors::ValueType::TEMPERATURE);
     // set humidity
     Sensors::setValueById(sensorId, SensorESPNOW.humidity, Sensors::ValueType::HUMIDITY);
+    SensorESPNOW.offset = (int)(sSensor->offset * 10.0f);
   }
 });
 #endif

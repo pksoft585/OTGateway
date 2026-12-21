@@ -3,8 +3,6 @@
 #include <Arduino.h>
 #include "dt_pages.h"
 
-#define DATA_NOT_VALID 0xFFFF
-
 #pragma pack(push, 1)
 
 enum MessageType : uint8_t {
@@ -35,6 +33,7 @@ struct cValues {
     Language language = Language::EN;
     uint8_t unitSys = 0;
     uint8_t netIp[4] = {0, 0, 0, 0};
+    int data = DATA_NOT_VALID;
 };
 
 struct thermostatValues {

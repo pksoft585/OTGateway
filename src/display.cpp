@@ -332,6 +332,13 @@ static bool collectEspnowValues()
         }
     }
 
+#if defined(DISPLAY_TEMP_ESPNOW)
+    if (SensorESPNOW.offset != DATA_NOT_VALID)
+    {
+        espnow_therm.common.data = SensorESPNOW.offset;
+    }
+#endif
+
     // ---- HEATING ----
     {
         auto& page = espnow_therm.pages[pageIndex(DisplayPage::HEATING)];

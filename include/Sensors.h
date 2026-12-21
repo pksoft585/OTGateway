@@ -17,6 +17,10 @@
 #include "utils.h"
 #include "strings_shared.h"
 
+#if defined(DISPLAY_TEMP_ESPNOW)
+#include "display/dt_local.h"
+#endif
+
 class Sensors {
 protected:
   static uint8_t maxSensors;
@@ -895,6 +899,7 @@ inline SensorAHTX SensorAHT20 = {
 typedef struct {
     float temperature;
     float humidity;
+    int offset;
     bool read;
     bool found;
     uint32_t timestamp;
@@ -903,6 +908,7 @@ typedef struct {
 inline SensorEspNowX SensorESPNOW = {
     .temperature = 0.0f,
     .humidity = 0.0f,
+    .offset = DATA_NOT_VALID,
     .read = false,
     .found = false,
     .timestamp = 0

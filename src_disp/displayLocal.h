@@ -32,6 +32,7 @@ typedef struct
 {
     float temperature;
     float humidity;
+    float offset;
     int period;
     int snd_period;
     uint32_t last_read;
@@ -44,6 +45,7 @@ typedef struct
   SensorAHTX SensorAHT20 = {
     .temperature = 0.0f,
     .humidity = 0.0f,
+    .offset = 0.0f,
     .period = 10000,
     .snd_period = 60000,
     .last_read = 0,
@@ -65,12 +67,12 @@ static void update_aht20()
         SensorAHT20.timestamp = espnow_therm.common.unixTime;
 
 #if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
-        statusTemperature = SensorAHT20.temperature;
+        statusTemperature = SensorAHT20.temperature + SensorAHT20.offset;
         statusHumidity = SensorAHT20.humidity;
         statusDataValid = true;
 #endif
 
-        Serial.printf("AHT20 temperature: %.2f, humidity: %.2f%%\n", SensorAHT20.temperature, SensorAHT20.humidity);
+        Serial.printf("AHT20 temperature: %.2f, humidity: %.2f%%, offset: %.2f\n", SensorAHT20.temperature, SensorAHT20.humidity, SensorAHT20.offset);
     }
 }
 #endif
@@ -193,6 +195,13 @@ static void collectPageValues()
     espnow_settings.netIp[1] = espnow_therm.common.netIp[1];
     espnow_settings.netIp[2] = espnow_therm.common.netIp[2];
     espnow_settings.netIp[3] = espnow_therm.common.netIp[3];
+
+#if defined(DISPLAY_TEMP_AHT20) && defined(DISPLAY_REMOTE)
+    if (espnow_therm.common.data != DATA_NOT_VALID)
+    {
+        SensorAHT20.offset = espnow_therm.common.data / 10.0f;
+    }
+#endif
 
     static String ipText;
 
@@ -345,6 +354,7 @@ void initDisplay()
     display.last_touch = millis();
     touch.blocked = false;
     touch.wait_release = true;
+    espnow_temp.id = 1;
     setBacklight(BACKLIGHT_DEFAULT);
     display.on = true;
 }

@@ -667,8 +667,15 @@ void renderPage(DisplayPage page)
     if (statusPage)
     {
         setVisible(ui.icon_flame, false);
-        lv_obj_set_style_text_font(ui.time, &lv_font_montserrat_48, 0);
         lv_obj_align(ui.time, LV_ALIGN_TOP_MID, 0, 10);
+        if (displayGrayscaleMode)
+        {
+            lv_obj_set_style_text_font(ui.time, &lv_font_montserrat_24, 0);
+        }
+        else
+        {
+            lv_obj_set_style_text_font(ui.time, &lv_font_montserrat_48, 0);
+        }
     }
     else
     {

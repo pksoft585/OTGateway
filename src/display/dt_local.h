@@ -3,6 +3,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define DATA_NOT_VALID 0xFFFF
+
 // languages enum
 enum class Language : uint8_t
 {
